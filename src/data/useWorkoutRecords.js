@@ -2,8 +2,9 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { supabase } from '../lib/supabase'
 import { deleteWorkoutRecord, fetchWorkoutRecords, insertWorkoutRecord } from './queries'
 import { queryKeys } from './queryClient'
+import { storageKey } from '../lib/demo'
 
-const CACHE_KEY = 'lm_records_cache_v1'
+const CACHE_KEY = storageKey('lm_records_cache_v1')
 
 function readCache() {
   try { return JSON.parse(localStorage.getItem(CACHE_KEY) || 'null') } catch { return null }

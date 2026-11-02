@@ -20,11 +20,10 @@ export default {
   picker_ok:'決定',
 
   // Home / new nav
-  tab_home:'ホーム',tab_rank:'ランク',
+  tab_home:'ホーム',
   greeting_morning:'おはよう',greeting_afternoon:'こんにちは',greeting_evening:'こんばんは',
   todays_workout:"TODAY'S WORKOUT",start_workout:'このメニューで始める',change_menu:'メニューを変更',
   manual_mode:'自分で組む',back_to_menu:'← メニューに戻る',
-  ask_ai:'AIコーチに相談する',ask_ai_desc:'メニュー・フォーム・重量 何でも聞ける',ai_coming_soon:'近日公開',
   weekly_progress:'今週の進捗',sessions_label:'トレーニング回数',volume_label:'総ボリューム',
   recovery_status:'部位の回復状態',recovered:'回復済み',almost_recovered:'もうすぐ',recovering:'回復中',
   consecutive_days:'日連続',day_label:'Day',add_weight_record:'＋体重を記録',
@@ -96,4 +95,15 @@ export default {
 
   // Credits
   credit_exercise_icons:'種目イラスト: Everkinetic / Workout Guide (CC BY-SA 4.0)',
+
+  // Stage path / coach / meal
+  tab_meal:'食事',tab_coach:'相談',
+  stage_path:'あなたの道のり',stage_days:'日',stage_remaining_prefix:'Stage 2 まであと',stage_remaining_suffix:'日',stage_locked_note:'前の Stage をクリアすると解放',
+  coach_line_label:'先輩からのひとこと',coach_open:'先輩に相談する',coach_send:'送信',coach_placeholder:'迷っていること、何でも',
+  coach_reply_note:'送った内容は先輩が直接読んで返信します。フォームの動画や食事の写真での相談もOK',
+  meal_target_label:'1日の目安',meal_basis_prefix:'体重 ',meal_basis_suffix:' と目標から計算',
+  meal_protein:'たんぱく質',meal_fat:'脂質',meal_carbs:'炭水化物',
+  meal_today_label:'今日の献立例',meal_today_title:'忙しい日の食事',meal_tap_hint:'食べたらタップして記録',
+  meal_disclaimer:'数値は一般的な目安です。持病がある方や体調に不安がある方は、医師や管理栄養士に相談してください。',
+  demo_banner:'デモ版：入力した内容はこの端末にだけ一時保存されます',
 }

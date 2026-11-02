@@ -6,9 +6,10 @@ import { useToast } from '../../../components/Toast'
 import { useLang } from '../../../i18n/LangContext'
 import { trainMsg } from '../trainMessages'
 import { unlockAudio } from '../../../lib/audio'
+import { storageKey } from '../../../lib/demo'
 
 const AUTO_CLOSE_MS = 3500
-const STORAGE_KEY = 'lm_active_session_v1'
+const STORAGE_KEY = storageKey('lm_active_session_v1')
 const MAX_AGE_MS = 8 * 3600 * 1000
 
 // iOS reloads a backgrounded PWA, which used to wipe an in-progress workout.

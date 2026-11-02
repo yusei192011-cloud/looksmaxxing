@@ -7,7 +7,8 @@ import { todayLocalDate } from '../../lib/formatDate'
 import WorkoutForm from '../workout/WorkoutForm'
 import HomeHeader from './HomeHeader'
 import TodayWorkoutCard from './TodayWorkoutCard'
-import AiCoachCardStub from './AiCoachCardStub'
+import StageCard from '../stage/StageCard'
+import SenpaiCard from '../coach/SenpaiCard'
 import WeeklyProgressGrid from './WeeklyProgressGrid'
 import RecoveryList from './RecoveryList'
 import PreWorkoutCheckinModal from './PreWorkoutCheckinModal'
@@ -15,7 +16,7 @@ import { useHomeMenu } from './useHomeMenu'
 import { computeStreak } from './streak'
 import { sessionsThisWeek, totalVolumeThisWeek } from './weeklyStats'
 
-export default function HomePane({ onStartWorkout }) {
+export default function HomePane({ onStartWorkout, onOpenCoach }) {
   const { t, lang } = useLang()
   const [view, setView] = useState('menu')
   const [checkinOpen, setCheckinOpen] = useState(false)
@@ -26,6 +27,8 @@ export default function HomePane({ onStartWorkout }) {
   const frequency = profile?.frequency ?? 3
   const { menu, regenerate } = useHomeMenu({ records, frequency, lang, profile })
   const today = todayLocalDate()
+  const streak = computeStreak(records)
+  const sessions = sessionsThisWeek(records)
 
   if (view === 'manual') {
     return (
@@ -64,7 +67,7 @@ export default function HomePane({ onStartWorkout }) {
   return (
     <div id="pane-home" className="pane on">
       <div className="sec">
-        <HomeHeader nickname={profile?.nickname ?? ''} streak={computeStreak(records)} />
+        <HomeHeader nickname={profile?.nickname ?? ''} streak={streak} />
       </div>
       <TodayWorkoutCard
         menu={menu}
@@ -72,9 +75,10 @@ export default function HomePane({ onStartWorkout }) {
         onChangeMenu={regenerate}
         onManual={() => setView('manual')}
       />
-      <AiCoachCardStub />
+      <SenpaiCard sessions={sessions} frequency={frequency} streak={streak} onOpen={onOpenCoach} />
+      <StageCard records={records} />
       <WeeklyProgressGrid
-        sessions={sessionsThisWeek(records)}
+        sessions={sessions}
         frequency={frequency}
         volume={totalVolumeThisWeek(records)}
       />

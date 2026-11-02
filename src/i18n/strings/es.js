@@ -21,11 +21,10 @@ export default {
   picker_ok:'OK',
 
   // Home / new nav
-  tab_home:'INICIO',tab_rank:'RANGO',
+  tab_home:'INICIO',
   greeting_morning:'Buenos días',greeting_afternoon:'Buenas tardes',greeting_evening:'Buenas noches',
   todays_workout:"TODAY'S WORKOUT",start_workout:'Empezar este entreno',change_menu:'Cambiar menú',
   manual_mode:'Crear el mío',back_to_menu:'← Volver al menú',
-  ask_ai:'Preguntar al coach IA',ask_ai_desc:'Pregunta lo que sea: menú, forma, peso',ai_coming_soon:'Próximamente',
   weekly_progress:'Esta semana',sessions_label:'Sesiones',volume_label:'Volumen total',
   recovery_status:'Estado de recuperación',recovered:'Recuperado',almost_recovered:'Casi',recovering:'Recuperando',
   consecutive_days:'días seguidos',day_label:'Día',add_weight_record:'+ Registrar peso',

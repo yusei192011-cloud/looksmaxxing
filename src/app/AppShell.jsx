@@ -2,7 +2,8 @@ import { lazy, Suspense, useState } from 'react'
 import { useLang } from '../i18n/LangContext'
 import LangSwitcher from '../components/LangSwitcher'
 import HistoryPane from '../features/history/HistoryPane'
-import StatusPane from '../features/status/StatusPane'
+import MealPane from '../features/meal/MealPane'
+import CoachPane from '../features/coach/CoachPane'
 import HomePane from '../features/home/HomePane'
 import RankBadge from '../features/rank/RankBadge'
 import RankModal from '../features/rank/RankModal'
@@ -10,12 +11,15 @@ import { useGuidedSession } from '../features/workout/GuidedSession/useGuidedSes
 import GuidedSessionOverlay from '../features/workout/GuidedSession/GuidedSessionOverlay'
 import { useOneTimeGestureSetup } from './useOneTimeGestureSetup'
 import { useOutboxSync } from '../data/useOutboxSync'
+import { IS_DEMO } from '../lib/demo'
 
 // Chart.js is a large dependency only needed once the user actually opens
 // the Progress tab — code-split it out of the main bundle.
 const ProgressPane = lazy(() => import('../features/progress/ProgressPane'))
 
-const TOP_TABS = ['home', 'history', 'progress', 'rank']
+// Rank lives behind the header badge; the bar holds the daily loop:
+// train, eat, ask the coach, look back.
+const TOP_TABS = ['home', 'meal', 'coach', 'history', 'progress']
 
 export default function AppShell() {
   const { t } = useLang()
@@ -37,6 +41,7 @@ export default function AppShell() {
         <RankBadge onClick={() => setRankModalOpen(true)} />
         <LangSwitcher />
       </div>
+      {IS_DEMO && <div className="demo-banner">{t('demo_banner')}</div>}
 
       <div id="tabs" role="tablist">
         {TOP_TABS.map(id => (
@@ -55,14 +60,15 @@ export default function AppShell() {
         ))}
       </div>
 
-      {tab === 'home' && <HomePane onStartWorkout={guidedSession.start} />}
+      {tab === 'home' && <HomePane onStartWorkout={guidedSession.start} onOpenCoach={() => setTab('coach')} />}
+      {tab === 'meal' && <MealPane />}
+      {tab === 'coach' && <CoachPane />}
       {tab === 'history' && <HistoryPane />}
       {tab === 'progress' && (
         <Suspense fallback={null}>
           <ProgressPane />
         </Suspense>
       )}
-      {tab === 'rank' && <StatusPane />}
 
       <GuidedSessionOverlay guidedSession={guidedSession} />
       <RankModal open={rankModalOpen} onClose={() => setRankModalOpen(false)} />

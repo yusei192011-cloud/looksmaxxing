@@ -1,7 +1,9 @@
+import { storageKey } from '../lib/demo'
+
 // Offline write queue for workout records. The gym often has no signal, so a
 // failed insert is parked here (with its real timestamp) and retried when the
 // connection returns, instead of being lost.
-const KEY = 'lm_outbox_v1'
+const KEY = storageKey('lm_outbox_v1')
 
 export function readOutbox() {
   try { return JSON.parse(localStorage.getItem(KEY) || '[]') } catch { return [] }

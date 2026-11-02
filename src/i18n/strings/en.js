@@ -20,11 +20,10 @@ export default {
   picker_ok:'OK',
 
   // Home / new nav
-  tab_home:'HOME',tab_rank:'RANK',
+  tab_home:'HOME',
   greeting_morning:'Good morning',greeting_afternoon:'Good afternoon',greeting_evening:'Good evening',
   todays_workout:"TODAY'S WORKOUT",start_workout:'Start this workout',change_menu:'Change menu',
   manual_mode:'Build your own',back_to_menu:'← Back to menu',
-  ask_ai:'Ask AI coach',ask_ai_desc:'Ask anything — menu, form, weight',ai_coming_soon:'Coming soon',
   weekly_progress:'This week',sessions_label:'Sessions',volume_label:'Total volume',
   recovery_status:'Recovery status',recovered:'Recovered',almost_recovered:'Almost',recovering:'Recovering',
   consecutive_days:'day streak',day_label:'Day',add_weight_record:'+ Record weight',
@@ -36,8 +35,8 @@ export default {
   checkin_question:'How are you feeling today?',checkin_subtitle:"So we can keep this sustainable",
   checkin_pain_notice:"Don't push through it — if unusual pain continues, take a rest day and see a doctor.",
   checkin_cta_start:'Start',checkin_cta_easy:'Take it easy today',
-  checkin_adjusted_note:"We adjusted today's menu based on how you're feeling",
-  checkin_rest_day:"Take today to rest. No need to push it — come back once you're feeling better.",
+  checkin_adjusted_note:"We adjusted today's menu based on how you’re feeling",
+  checkin_rest_day:"Take today to rest. No need to push it — come back once you’re feeling better.",
   hist_view_list:'List',hist_view_calendar:'Calendar',
   cal_summary_prefix:'This month: ',cal_summary_suffix:' training days',
   cal_delta_up_prefix:'+',cal_delta_up_suffix:' vs last month — nice work!',
@@ -96,4 +95,15 @@ export default {
 
   // Credits
   credit_exercise_icons:'Exercise illustrations: Everkinetic / Workout Guide (CC BY-SA 4.0)',
+
+  // Stage path / coach / meal
+  tab_meal:'MEALS',tab_coach:'COACH',
+  stage_path:'Your path',stage_days:'d',stage_remaining_prefix:'',stage_remaining_suffix:' days to Stage 2',stage_locked_note:'Unlocks when you clear the previous stage',
+  coach_line_label:'From your coach',coach_open:'Ask your coach',coach_send:'Send',coach_placeholder:'Anything you’re stuck on',
+  coach_reply_note:'Your coach reads every message and replies personally. Form videos and meal photos are welcome',
+  meal_target_label:'Daily target',meal_basis_prefix:'From body weight ',meal_basis_suffix:' and your goal',
+  meal_protein:'Protein',meal_fat:'Fat',meal_carbs:'Carbs',
+  meal_today_label:'SAMPLE DAY',meal_today_title:'Meals for a busy day',meal_tap_hint:'Tap a meal once you’ve eaten it',
+  meal_disclaimer:'Figures are general guidelines. If you have a medical condition, consult a doctor or dietitian.',
+  demo_banner:'Demo: anything you enter is stored only on this device, temporarily',
 }

@@ -21,11 +21,10 @@ export default {
   picker_ok:'确定',
 
   // Home / new nav
-  tab_home:'首页',tab_rank:'排名',
+  tab_home:'首页',
   greeting_morning:'早上好',greeting_afternoon:'下午好',greeting_evening:'晚上好',
   todays_workout:"TODAY'S WORKOUT",start_workout:'开始这个菜单',change_menu:'更换菜单',
   manual_mode:'自己制定',back_to_menu:'← 返回菜单',
-  ask_ai:'咨询AI教练',ask_ai_desc:'菜单・动作・重量 都可以问',ai_coming_soon:'即将上线',
   weekly_progress:'本周进度',sessions_label:'训练次数',volume_label:'总训练量',
   recovery_status:'部位恢复状态',recovered:'已恢复',almost_recovered:'快恢复了',recovering:'恢复中',
   consecutive_days:'天连续',day_label:'Day',add_weight_record:'+ 记录体重',
