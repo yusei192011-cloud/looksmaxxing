@@ -1,13 +1,11 @@
 export default {
-  tab_record:'트레이닝',tab_history:'기록',tab_progress:'진행',tab_status:'랭크',
+  tab_record:'트레이닝',tab_history:'기록',tab_status:'랭크',
   stat_total:'총 기록',stat_week:'이번 주',stat_streak:'연속',
   grp_placeholder:'부위 선택',sec_exercise:'운동',sec_weight:'중량',
   ph_ex:'예: 벤치프레스',
   lbl_reps:'횟수',lbl_sets:'세트',u_reps:'회',u_sets:'세트',
   btn_start:'LET\'S GO',btn_log:'빠른 저장',
-  f7d:'7일',f30d:'30일',f90d:'90일',fall:'전체',
-  fall_ex:'전체 운동',sel_ex:'운동 선택',
-  m_weight:'최대 중량',m_volume:'볼륨',
+  m_weight:'최대 중량',
   wo_ttl:'워크아웃',wo_set_lbl:'세트',
   wo_rest_done:"LET'S START TRAINING!!",btn_done:'완료 ✓',btn_next:'다음 세트 →',
   wo_complete:'완료!',
@@ -17,7 +15,7 @@ export default {
   tab_weight:'WEIGHT',
   sec_bodyweight:'체중',sec_targetweight:'목표 체중',
   btn_weight_save:'체중 기록',weightSaved:'저장됨 ✓',
-  hf_all:'전체',hf_workout:'운동',hf_weight:'체중',m_group:'부위별',
+  hf_workout:'운동',hf_weight:'체중',m_group:'부위별',
   picker_ok:'확인',
 
   // Home / new nav
@@ -37,7 +35,6 @@ export default {
   checkin_cta_start:'시작하기',checkin_cta_easy:'오늘은 가볍게 시작하기',
   checkin_adjusted_note:'컨디션에 맞춰 메뉴를 조정했어요',
   checkin_rest_day:'오늘은 몸을 쉬게 해주세요. 무리하지 말고 컨디션이 좋아지면 다시 시작하세요.',
-  hist_view_list:'목록',hist_view_calendar:'캘린더',
   cal_summary_prefix:'이번 달 ',cal_summary_suffix:'일 트레이닝',
   cal_delta_up_prefix:'지난달보다 +',cal_delta_up_suffix:'일, 좋은 페이스!',
   cal_delta_flat:'지난달과 같은 페이스',

@@ -1,13 +1,11 @@
 export default {
-  tab_record:'训练',tab_history:'记录',tab_progress:'进度',tab_status:'排名',
+  tab_record:'训练',tab_history:'记录',tab_status:'排名',
   stat_total:'总计',stat_week:'本周',stat_streak:'连续',
   grp_placeholder:'选择部位',sec_exercise:'动作',sec_weight:'重量',
   ph_ex:'例如: 卧推',
   lbl_reps:'次数',lbl_sets:'组数',u_reps:'次',u_sets:'组',
   btn_start:'LET\'S GO',btn_log:'快速记录',
-  f7d:'7天',f30d:'30天',f90d:'90天',fall:'全部',
-  fall_ex:'所有动作',sel_ex:'选择动作',
-  m_weight:'最大重量',m_volume:'训练量',
+  m_weight:'最大重量',
   wo_ttl:'训练',wo_set_lbl:'组',
   wo_rest_done:"LET'S START TRAINING!!",btn_done:'完成 ✓',btn_next:'下一组 →',
   wo_complete:'完成!',
@@ -17,7 +15,7 @@ export default {
   tab_weight:'WEIGHT',
   sec_bodyweight:'体重',sec_targetweight:'目标体重',
   btn_weight_save:'记录体重',weightSaved:'已保存 ✓',
-  hf_all:'全部',hf_workout:'训练',hf_weight:'体重',m_group:'部位',
+  hf_workout:'训练',hf_weight:'体重',m_group:'部位',
   picker_ok:'确定',
 
   // Home / new nav
@@ -37,7 +35,6 @@ export default {
   checkin_cta_start:'开始',checkin_cta_easy:'今天轻松一点，开始',
   checkin_adjusted_note:'已根据你的状态调整了今天的菜单',
   checkin_rest_day:'今天好好休息吧。不要勉强，等状态变好后再继续。',
-  hist_view_list:'列表',hist_view_calendar:'日历',
   cal_summary_prefix:'本月 ',cal_summary_suffix:' 天训练',
   cal_delta_up_prefix:'比上月多 ',cal_delta_up_suffix:' 天，状态不错！',
   cal_delta_flat:'和上月节奏一样',

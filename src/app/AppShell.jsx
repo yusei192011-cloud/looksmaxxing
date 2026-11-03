@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState } from 'react'
+import { useState } from 'react'
 import { useLang } from '../i18n/LangContext'
 import LangSwitcher from '../components/LangSwitcher'
 import HistoryPane from '../features/history/HistoryPane'
@@ -13,13 +13,9 @@ import { useOneTimeGestureSetup } from './useOneTimeGestureSetup'
 import { useOutboxSync } from '../data/useOutboxSync'
 import { IS_DEMO } from '../lib/demo'
 
-// Chart.js is a large dependency only needed once the user actually opens
-// the Progress tab — code-split it out of the main bundle.
-const ProgressPane = lazy(() => import('../features/progress/ProgressPane'))
-
 // Rank lives behind the header badge; the bar holds the daily loop:
-// train, eat, ask the coach, look back.
-const TOP_TABS = ['home', 'meal', 'coach', 'history', 'progress']
+// train, eat, ask the coach, look back (records and progress together).
+const TOP_TABS = ['home', 'meal', 'coach', 'history']
 
 export default function AppShell() {
   const { t } = useLang()
@@ -64,11 +60,6 @@ export default function AppShell() {
       {tab === 'meal' && <MealPane />}
       {tab === 'coach' && <CoachPane />}
       {tab === 'history' && <HistoryPane />}
-      {tab === 'progress' && (
-        <Suspense fallback={null}>
-          <ProgressPane />
-        </Suspense>
-      )}
 
       <GuidedSessionOverlay guidedSession={guidedSession} />
       <RankModal open={rankModalOpen} onClose={() => setRankModalOpen(false)} />

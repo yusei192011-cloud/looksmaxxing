@@ -9,7 +9,7 @@ export default function WorkoutProgressChart() {
   const { t, lang } = useLang()
   const { data: records } = useWorkoutRecords()
   const [metric, setMetric] = useState('weight')
-  const [exercise, setExercise] = useState('')
+  const [picked, setExercise] = useState('')
 
   const exerciseOptions = useMemo(() => {
     const byGroup = {}
@@ -20,6 +20,14 @@ export default function WorkoutProgressChart() {
     })
     return GROUPS.map(g => ({ group: g, exercises: [...byGroup[g.id]] })).filter(g => g.exercises.length > 0)
   }, [records])
+
+  // Open on the most-logged exercise so the chart shows something right away.
+  const mostLogged = useMemo(() => {
+    const counts = {}
+    records.forEach(r => { counts[r.exercise] = (counts[r.exercise] || 0) + 1 })
+    return Object.entries(counts).sort((a, b) => b[1] - a[1])[0]?.[0] ?? ''
+  }, [records])
+  const exercise = picked || mostLogged
 
   const isGroupMetric = metric === 'group'
 
@@ -43,13 +51,10 @@ export default function WorkoutProgressChart() {
       .filter(r => r.exercise === exercise)
       .sort((a, b) => new Date(a.date) - new Date(b.date))
     const labels = filtered.map(r => formatChartDate(r.date))
-    let values, yLabel
-    if (metric === 'weight') { values = filtered.map(r => r.weight); yLabel = 'kg' }
-    else if (metric === 'volume') { values = filtered.map(r => r.volume ?? r.weight * r.reps * r.sets); yLabel = 'kg·reps' }
-    else { values = filtered.map(r => r.est1rm ?? Math.round(r.weight * (1 + r.reps / 30))); yLabel = 'kg (est.1RM)' }
+    const values = filtered.map(r => r.weight)
     chartBody = (
       <>
-        <div className="chart-yl">{yLabel}</div>
+        <div className="chart-yl">kg</div>
         <div className="chart-wrap"><Line data={{ labels, datasets: [lineDataset(values)] }} options={lineChartOptions} /></div>
       </>
     )
@@ -60,7 +65,6 @@ export default function WorkoutProgressChart() {
       <div className="sec">
         {!isGroupMetric && (
           <select className="fsel" value={exercise} onChange={(e) => setExercise(e.target.value)}>
-            <option value="">{t('sel_ex')}</option>
             {exerciseOptions.map(({ group, exercises }) => (
               <optgroup key={group.id} label={groupName(group.id, lang)}>
                 {exercises.map(ex => <option key={ex} value={ex}>{ex}</option>)}
@@ -70,8 +74,6 @@ export default function WorkoutProgressChart() {
         )}
         <div className="mbtns">
           <button className={`mb${metric === 'weight' ? ' on' : ''}`} onClick={() => setMetric('weight')}>{t('m_weight')}</button>
-          <button className={`mb${metric === 'volume' ? ' on' : ''}`} onClick={() => setMetric('volume')}>{t('m_volume')}</button>
-          <button className={`mb${metric === '1rm' ? ' on' : ''}`} onClick={() => setMetric('1rm')}>1RM</button>
           <button className={`mb${metric === 'group' ? ' on' : ''}`} onClick={() => setMetric('group')}>{t('m_group')}</button>
         </div>
       </div>

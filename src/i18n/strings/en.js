@@ -1,12 +1,10 @@
 export default {
-  tab_record:'TRAIN',tab_history:'LOG',tab_progress:'STATS',tab_status:'RANK',
+  tab_record:'TRAIN',tab_history:'LOG',tab_status:'RANK',
   grp_placeholder:'SELECT GROUP',sec_group:'MUSCLE GROUP',sec_exercise:'EXERCISE',sec_weight:'WEIGHT',
   ph_ex:'e.g. Bench Press',
   lbl_reps:'REPS',lbl_sets:'SETS',u_reps:'reps',u_sets:'sets',
   btn_start:'LET\'S GO',btn_log:'Quick Log',wpl_preset:'PRESET & ADJUST',
-  f7d:'7 days',f30d:'30 days',f90d:'90 days',fall:'All time',
-  fall_ex:'All exercises',sel_ex:'Select exercise',
-  m_weight:'Max Weight',m_volume:'Volume',
+  m_weight:'Max Weight',
   wo_ttl:'WORKOUT',wo_set_lbl:'SET',
   wo_rest_done:"LET'S START TRAINING!!",btn_done:'DONE ✓',btn_next:'NEXT SET →',
   wo_complete:'COMPLETE!',
@@ -16,7 +14,7 @@ export default {
   tab_weight:'WEIGHT',
   sec_bodyweight:'BODY WEIGHT',sec_targetweight:'TARGET WEIGHT',
   btn_weight_save:'RECORD WEIGHT',weightSaved:'Saved ✓',
-  hf_all:'ALL',hf_workout:'WORKOUT',hf_weight:'WEIGHT',m_group:'By Group',
+  hf_workout:'WORKOUT',hf_weight:'WEIGHT',m_group:'By Group',
   picker_ok:'OK',
 
   // Home / new nav
@@ -36,7 +34,6 @@ export default {
   checkin_cta_start:'Start',checkin_cta_easy:'Take it easy today',
   checkin_adjusted_note:"We adjusted today's menu based on how you’re feeling",
   checkin_rest_day:"Take today to rest. No need to push it — come back once you’re feeling better.",
-  hist_view_list:'List',hist_view_calendar:'Calendar',
   cal_summary_prefix:'This month: ',cal_summary_suffix:' training days',
   cal_delta_up_prefix:'+',cal_delta_up_suffix:' vs last month — nice work!',
   cal_delta_flat:'Same pace as last month',
@@ -98,7 +95,7 @@ export default {
   // Stage path / coach / meal
   tab_meal:'MEALS',tab_coach:'COACH',
   stage_path:'Your path',stage_days:'d',stage_remaining_prefix:'',stage_remaining_suffix:' days to Stage 2',stage_locked_note:'Unlocks when you clear the previous stage',
-  coach_line_label:'From your coach',coach_open:'Ask your coach',coach_send:'Send',coach_placeholder:'Anything you’re stuck on',
+  coach_line_label:'From your coach',coach_send:'Send',coach_placeholder:'Anything you’re stuck on',
   coach_reply_note:'Your coach reads every message and replies personally. Form videos and meal photos are welcome',
   meal_target_label:'Daily target',meal_basis_prefix:'From body weight ',meal_basis_suffix:' and your goal',
   meal_protein:'Protein',meal_fat:'Fat',meal_carbs:'Carbs',
@@ -107,4 +104,5 @@ export default {
   demo_banner:'Demo: anything you enter is stored only on this device, temporarily',
   condition_today:'TODAY’S CONDITION',condition_tap_hint:'Tap to log',cond_unset:'Not set',
   cond_short_good:'Good',cond_short_normal:'OK',cond_short_sore:'Sore',cond_short_pain:'Pain',
+  hist_view_log:'LOG',hist_view_graph:'GRAPHS',shortcut_ask:'Ask',u_times:'x',
 }

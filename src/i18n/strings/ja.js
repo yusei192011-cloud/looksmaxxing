@@ -1,12 +1,10 @@
 export default {
-  tab_record:'トレーニング',tab_history:'記録',tab_progress:'進捗',tab_status:'ランク',
+  tab_record:'トレーニング',tab_history:'記録',tab_status:'ランク',
   grp_placeholder:'部位を選択',sec_group:'部位',sec_exercise:'種目',sec_weight:'重量',
   ph_ex:'例: ベンチプレス',
   lbl_reps:'回数',lbl_sets:'セット数',u_reps:'回',u_sets:'セット',
   btn_start:'LET\'S GO',btn_log:'ログだけ保存',wpl_preset:'プリセット & 調整',
-  f7d:'7日間',f30d:'30日間',f90d:'90日間',fall:'全期間',
-  fall_ex:'全種目',sel_ex:'種目を選択',
-  m_weight:'最大重量',m_volume:'ボリューム',
+  m_weight:'最大重量',
   wo_ttl:'ワークアウト',wo_set_lbl:'SET',
   wo_rest_done:"LET'S START TRAINING!!",btn_done:'DONE ✓',btn_next:'NEXT SET →',
   wo_complete:'COMPLETE!',
@@ -16,7 +14,7 @@ export default {
   tab_weight:'体重',
   sec_bodyweight:'体重',sec_targetweight:'目標体重',
   btn_weight_save:'体重を記録',weightSaved:'記録しました ✓',
-  hf_all:'全て',hf_workout:'ワークアウト',hf_weight:'体重',m_group:'部位別',
+  hf_workout:'ワークアウト',hf_weight:'体重',m_group:'部位別',
   picker_ok:'決定',
 
   // Home / new nav
@@ -36,7 +34,6 @@ export default {
   checkin_cta_start:'はじめる',checkin_cta_easy:'今日はゆるく、はじめる',
   checkin_adjusted_note:'体調に合わせてメニューを調整しました',
   checkin_rest_day:'今日は体を休めましょう。無理せず、また調子が良くなってからにしましょう。',
-  hist_view_list:'リスト',hist_view_calendar:'カレンダー',
   cal_summary_prefix:'今月',cal_summary_suffix:'日 トレーニング',
   cal_delta_up_prefix:'先月より+',cal_delta_up_suffix:'日、いい調子！',
   cal_delta_flat:'先月と同じペース',
@@ -98,7 +95,7 @@ export default {
   // Stage path / coach / meal
   tab_meal:'食事',tab_coach:'相談',
   stage_path:'あなたの道のり',stage_days:'日',stage_remaining_prefix:'Stage 2 まであと',stage_remaining_suffix:'日',stage_locked_note:'前の Stage をクリアすると解放',
-  coach_line_label:'先輩からのひとこと',coach_open:'先輩に相談する',coach_send:'送信',coach_placeholder:'迷っていること、何でも',
+  coach_line_label:'先輩からのひとこと',coach_send:'送信',coach_placeholder:'迷っていること、何でも',
   coach_reply_note:'送った内容は先輩が直接読んで返信します。フォームの動画や食事の写真での相談もOK',
   meal_target_label:'1日の目安',meal_basis_prefix:'体重 ',meal_basis_suffix:' と目標から計算',
   meal_protein:'たんぱく質',meal_fat:'脂質',meal_carbs:'炭水化物',
@@ -107,4 +104,5 @@ export default {
   demo_banner:'デモ版：入力した内容はこの端末にだけ一時保存されます',
   condition_today:'今日の体の調子',condition_tap_hint:'タップして登録',cond_unset:'未入力',
   cond_short_good:'良好',cond_short_normal:'普通',cond_short_sore:'筋肉痛',cond_short_pain:'痛み',
+  hist_view_log:'記録',hist_view_graph:'グラフ',shortcut_ask:'相談する',u_times:'回',
 }

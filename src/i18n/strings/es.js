@@ -1,13 +1,11 @@
 export default {
-  tab_record:'TRAIN',tab_history:'LOG',tab_progress:'PROGRESO',tab_status:'RANGO',
+  tab_record:'TRAIN',tab_history:'LOG',tab_status:'RANGO',
   stat_total:'TOTAL',stat_week:'ESTA SEMANA',stat_streak:'RACHA',
   grp_placeholder:'SELECCIONAR',sec_exercise:'EJERCICIO',sec_weight:'PESO',
   ph_ex:'Ej: Press de banca',
   lbl_reps:'REPS',lbl_sets:'SERIES',u_reps:'reps',u_sets:'series',
   btn_start:'LET\'S GO',btn_log:'Guardar rápido',
-  f7d:'7 días',f30d:'30 días',f90d:'90 días',fall:'Todo',
-  fall_ex:'Todos',sel_ex:'Seleccionar ejercicio',
-  m_weight:'Peso máx.',m_volume:'Volumen',
+  m_weight:'Peso máx.',
   wo_ttl:'ENTRENAMIENTO',wo_set_lbl:'SERIE',
   wo_rest_done:"LET'S START TRAINING!!",btn_done:'HECHO ✓',btn_next:'SIGUIENTE →',
   wo_complete:'¡COMPLETADO!',
@@ -17,7 +15,7 @@ export default {
   tab_weight:'PESO',
   sec_bodyweight:'PESO CORPORAL',sec_targetweight:'PESO OBJETIVO',
   btn_weight_save:'GUARDAR PESO',weightSaved:'Guardado ✓',
-  hf_all:'TODO',hf_workout:'ENTRENO',hf_weight:'PESO',m_group:'Por grupo',
+  hf_workout:'ENTRENO',hf_weight:'PESO',m_group:'Por grupo',
   picker_ok:'OK',
 
   // Home / new nav
@@ -37,7 +35,6 @@ export default {
   checkin_cta_start:'Empezar',checkin_cta_easy:'Ir con calma hoy',
   checkin_adjusted_note:'Ajustamos el menú de hoy según cómo te sientes',
   checkin_rest_day:'Tómate hoy para descansar. No fuerces — vuelve cuando te sientas mejor.',
-  hist_view_list:'Lista',hist_view_calendar:'Calendario',
   cal_summary_prefix:'Este mes: ',cal_summary_suffix:' días de entreno',
   cal_delta_up_prefix:'+',cal_delta_up_suffix:' respecto al mes pasado — ¡bien hecho!',
   cal_delta_flat:'Mismo ritmo que el mes pasado',

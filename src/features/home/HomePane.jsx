@@ -7,9 +7,7 @@ import { todayLocalDate } from '../../lib/formatDate'
 import WorkoutForm from '../workout/WorkoutForm'
 import HomeHeader from './HomeHeader'
 import TodayWorkoutCard from './TodayWorkoutCard'
-import StageCard from '../stage/StageCard'
-import SenpaiCard from '../coach/SenpaiCard'
-import WeeklyProgressGrid from './WeeklyProgressGrid'
+import HomeShortcuts from './HomeShortcuts'
 import ConditionStrip from './ConditionStrip'
 import PreWorkoutCheckinModal from './PreWorkoutCheckinModal'
 import { useHomeMenu } from './useHomeMenu'
@@ -69,19 +67,20 @@ export default function HomePane({ onStartWorkout, onOpenCoach }) {
       <div className="sec">
         <HomeHeader nickname={profile?.nickname ?? ''} streak={streak} />
       </div>
+      <HomeShortcuts
+        records={records}
+        sessions={sessions}
+        frequency={frequency}
+        streak={streak}
+        volume={totalVolumeThisWeek(records)}
+        onOpenCoach={onOpenCoach}
+      />
       <ConditionStrip />
       <TodayWorkoutCard
         menu={menu}
         onStart={handleStart}
         onChangeMenu={regenerate}
         onManual={() => setView('manual')}
-      />
-      <SenpaiCard sessions={sessions} frequency={frequency} streak={streak} onOpen={onOpenCoach} />
-      <StageCard records={records} />
-      <WeeklyProgressGrid
-        sessions={sessions}
-        frequency={frequency}
-        volume={totalVolumeThisWeek(records)}
       />
       <PreWorkoutCheckinModal
         open={checkinOpen}

@@ -4,13 +4,13 @@ import WorkoutProgressChart from './WorkoutProgressChart'
 import WeightProgressChart from './WeightProgressChart'
 import BodyWeightEntryModal from './BodyWeightEntryModal'
 
-export default function ProgressPane() {
+export default function ProgressCharts() {
   const { t } = useLang()
   const [section, setSection] = useState('workout')
   const [weightModalOpen, setWeightModalOpen] = useState(false)
 
   return (
-    <div id="pane-progress" className="pane on" role="tabpanel">
+    <div>
       <div className="prog-tabs" style={{ margin: '12px 16px 0' }}>
         <button className={`ptb${section === 'workout' ? ' on' : ''}`} onClick={() => setSection('workout')}>{t('hf_workout')}</button>
         <button className={`ptb sl${section === 'weight' ? ' on' : ''}`} onClick={() => setSection('weight')}>{t('hf_weight')}</button>

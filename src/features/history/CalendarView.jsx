@@ -1,12 +1,10 @@
 import { useMemo, useState } from 'react'
 import { useLang } from '../../i18n/LangContext'
-import { toLocalDateStr } from '../../lib/formatDate'
+import { todayLocalDate, toLocalDateStr } from '../../lib/formatDate'
 
-// Read-only overview by design (no day drill-down) — the ask was "see how
-// much I trained this month at a glance", not a second record browser.
-const STATUS_PRIORITY = { pain: 3, sore: 2, normal: 1, good: 0 }
+// Month at a glance: trained days are marked; tapping one jumps to that day's
+// entry in the log below.
 const WEEKDAY_KEYS = ['cal_mon', 'cal_tue', 'cal_wed', 'cal_thu', 'cal_fri', 'cal_sat', 'cal_sun']
-const LEGEND_STATUSES = ['good', 'normal', 'sore', 'pain']
 
 function buildMonthCells(year, month) {
   const firstWeekday = (new Date(year, month, 1).getDay() + 6) % 7 // Monday = 0
@@ -20,7 +18,7 @@ function monthPrefix(year, month) {
   return `${year}-${String(month + 1).padStart(2, '0')}`
 }
 
-export default function CalendarView({ records, checkins }) {
+export default function CalendarView({ records, onSelectDay }) {
   const { t } = useLang()
   const [cursor, setCursor] = useState(() => {
     const now = new Date()
@@ -32,15 +30,7 @@ export default function CalendarView({ records, checkins }) {
     [records],
   )
 
-  const conditionByDay = useMemo(() => {
-    const map = {}
-    for (const c of checkins) {
-      const prev = map[c.date]
-      if (!prev || STATUS_PRIORITY[c.status] > STATUS_PRIORITY[prev]) map[c.date] = c.status
-    }
-    return map
-  }, [checkins])
-
+  const today = todayLocalDate()
   const cells = useMemo(() => buildMonthCells(cursor.year, cursor.month), [cursor])
   const monthLabel = `${cursor.year}.${String(cursor.month + 1).padStart(2, '0')}`
 
@@ -72,24 +62,18 @@ export default function CalendarView({ records, checkins }) {
         {cells.map((day, i) => {
           if (day === null) return <div className="cal-cell empty" key={`e${i}`} />
           const dateStr = `${cursor.year}-${String(cursor.month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`
-          const condition = conditionByDay[dateStr]
+          const trained = trainedDays.has(dateStr)
           return (
-            <div className="cal-cell" key={dateStr}>
+            <button
+              className={`cal-cell${trained ? ' trained' : ''}${dateStr === today ? ' today' : ''}`}
+              key={dateStr}
+              disabled={!trained}
+              onClick={() => onSelectDay(dateStr)}
+            >
               <span className="cal-daynum">{day}</span>
-              <span className="cal-dots">
-                {condition && <span className={`cal-dot cal-dot-cond-${condition}`} />}
-              </span>
-            </div>
+            </button>
           )
         })}
-      </div>
-      <div className="cal-legend">
-        {LEGEND_STATUSES.map(status => (
-          <span className="cal-legend-item" key={status}>
-            <span className={`cal-dot cal-dot-cond-${status}`} />
-            {t(`cond_${status}`)}
-          </span>
-        ))}
       </div>
       <div className="cal-summary">
         <div className="cal-summary-ic" />
