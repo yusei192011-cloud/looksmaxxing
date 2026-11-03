@@ -26,7 +26,6 @@ export default {
   todays_workout:"TODAY'S WORKOUT",start_workout:'Empezar este entreno',change_menu:'Cambiar menú',
   manual_mode:'Crear el mío',back_to_menu:'← Volver al menú',
   weekly_progress:'Esta semana',sessions_label:'Sesiones',volume_label:'Volumen total',
-  recovery_status:'Estado de recuperación',recovered:'Recuperado',almost_recovered:'Casi',recovering:'Recuperando',
   consecutive_days:'días seguidos',day_label:'Día',add_weight_record:'+ Registrar peso',
 
   // Condition check-in / calendar

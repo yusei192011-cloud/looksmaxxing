@@ -10,7 +10,7 @@ import TodayWorkoutCard from './TodayWorkoutCard'
 import StageCard from '../stage/StageCard'
 import SenpaiCard from '../coach/SenpaiCard'
 import WeeklyProgressGrid from './WeeklyProgressGrid'
-import RecoveryList from './RecoveryList'
+import ConditionStrip from './ConditionStrip'
 import PreWorkoutCheckinModal from './PreWorkoutCheckinModal'
 import { useHomeMenu } from './useHomeMenu'
 import { computeStreak } from './streak'
@@ -69,6 +69,7 @@ export default function HomePane({ onStartWorkout, onOpenCoach }) {
       <div className="sec">
         <HomeHeader nickname={profile?.nickname ?? ''} streak={streak} />
       </div>
+      <ConditionStrip />
       <TodayWorkoutCard
         menu={menu}
         onStart={handleStart}
@@ -82,7 +83,6 @@ export default function HomePane({ onStartWorkout, onOpenCoach }) {
         frequency={frequency}
         volume={totalVolumeThisWeek(records)}
       />
-      <RecoveryList records={records} />
       <PreWorkoutCheckinModal
         open={checkinOpen}
         onSelect={handleCheckinSelect}

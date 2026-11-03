@@ -25,7 +25,6 @@ export default {
   todays_workout:"TODAY'S WORKOUT",start_workout:'Start this workout',change_menu:'Change menu',
   manual_mode:'Build your own',back_to_menu:'← Back to menu',
   weekly_progress:'This week',sessions_label:'Sessions',volume_label:'Total volume',
-  recovery_status:'Recovery status',recovered:'Recovered',almost_recovered:'Almost',recovering:'Recovering',
   consecutive_days:'day streak',day_label:'Day',add_weight_record:'+ Record weight',
 
   // Condition check-in / calendar
@@ -106,4 +105,6 @@ export default {
   meal_today_label:'SAMPLE DAY',meal_today_title:'Meals for a busy day',meal_tap_hint:'Tap a meal once you’ve eaten it',
   meal_disclaimer:'Figures are general guidelines. If you have a medical condition, consult a doctor or dietitian.',
   demo_banner:'Demo: anything you enter is stored only on this device, temporarily',
+  condition_today:'TODAY’S CONDITION',condition_tap_hint:'Tap to log',cond_unset:'Not set',
+  cond_short_good:'Good',cond_short_normal:'OK',cond_short_sore:'Sore',cond_short_pain:'Pain',
 }

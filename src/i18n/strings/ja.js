@@ -25,7 +25,6 @@ export default {
   todays_workout:"TODAY'S WORKOUT",start_workout:'このメニューで始める',change_menu:'メニューを変更',
   manual_mode:'自分で組む',back_to_menu:'← メニューに戻る',
   weekly_progress:'今週の進捗',sessions_label:'トレーニング回数',volume_label:'総ボリューム',
-  recovery_status:'部位の回復状態',recovered:'回復済み',almost_recovered:'もうすぐ',recovering:'回復中',
   consecutive_days:'日連続',day_label:'Day',add_weight_record:'＋体重を記録',
 
   // Condition check-in / calendar
@@ -106,4 +105,6 @@ export default {
   meal_today_label:'今日の献立例',meal_today_title:'忙しい日の食事',meal_tap_hint:'食べたらタップして記録',
   meal_disclaimer:'数値は一般的な目安です。持病がある方や体調に不安がある方は、医師や管理栄養士に相談してください。',
   demo_banner:'デモ版：入力した内容はこの端末にだけ一時保存されます',
+  condition_today:'今日の体の調子',condition_tap_hint:'タップして登録',cond_unset:'未入力',
+  cond_short_good:'良好',cond_short_normal:'普通',cond_short_sore:'筋肉痛',cond_short_pain:'痛み',
 }

@@ -26,7 +26,6 @@ export default {
   todays_workout:"TODAY'S WORKOUT",start_workout:'开始这个菜单',change_menu:'更换菜单',
   manual_mode:'自己制定',back_to_menu:'← 返回菜单',
   weekly_progress:'本周进度',sessions_label:'训练次数',volume_label:'总训练量',
-  recovery_status:'部位恢复状态',recovered:'已恢复',almost_recovered:'快恢复了',recovering:'恢复中',
   consecutive_days:'天连续',day_label:'Day',add_weight_record:'+ 记录体重',
 
   // Condition check-in / calendar

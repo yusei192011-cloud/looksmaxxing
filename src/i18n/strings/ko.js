@@ -26,7 +26,6 @@ export default {
   todays_workout:"TODAY'S WORKOUT",start_workout:'이 메뉴로 시작하기',change_menu:'메뉴 변경',
   manual_mode:'직접 구성하기',back_to_menu:'← 메뉴로 돌아가기',
   weekly_progress:'이번 주 진행 상황',sessions_label:'운동 횟수',volume_label:'총 볼륨',
-  recovery_status:'부위별 회복 상태',recovered:'회복됨',almost_recovered:'거의 회복',recovering:'회복 중',
   consecutive_days:'일 연속',day_label:'Day',add_weight_record:'+ 체중 기록',
 
   // Condition check-in / calendar
