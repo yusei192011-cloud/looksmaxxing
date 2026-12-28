@@ -79,3 +79,27 @@ export function notifyTimerDone() {
     })
   }
 }
+
+// Dial click (v2 Wheel): a very short filtered noise burst, like a picker detent.
+// Silent-mode iPhones mute Web Audio, same as the system picker's clicks.
+let clickBuffer = null
+export function playClick() {
+  try {
+    const c = getAudioCtx()
+    if (c.state === 'suspended') c.resume()
+    if (!clickBuffer) {
+      const len = Math.floor(c.sampleRate * 0.012)
+      clickBuffer = c.createBuffer(1, len, c.sampleRate)
+      const d = clickBuffer.getChannelData(0)
+      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 4)
+    }
+    const src = c.createBufferSource()
+    src.buffer = clickBuffer
+    const bp = c.createBiquadFilter()
+    bp.type = 'bandpass'; bp.frequency.value = 2600; bp.Q.value = 1.2
+    const g = c.createGain()
+    g.gain.value = 0.5
+    src.connect(bp); bp.connect(g); g.connect(c.destination)
+    src.start()
+  } catch { /* audio not available */ }
+}

@@ -229,7 +229,7 @@ button.v2-card{display:flex;width:calc(100% - 32px);border:none;text-align:left}
 .v2-filter-chips button{height:36px;padding:0 14px;border-radius:18px;border:1px solid var(--line);background:#FFFCF7;font-size:14px;font-weight:500}
 .v2-filter-chips button.on{background:var(--ink);border-color:var(--ink);color:#FFFCF7;font-weight:600}
 .v2-ex-list button[aria-current="true"]{border-color:var(--ink)}
-.v2-chart{height:180px;position:relative}
+.v2-chart{height:220px;position:relative}
 .v2-chart-toggle{font-size:14px;padding:8px 0 0}
 .v2-chart-table{list-style:none;margin-top:6px;max-height:200px;overflow-y:auto}
 .v2-chart-table li{display:flex;justify-content:space-between;padding:6px 0;border-top:1px solid var(--divider);font-size:15px}
@@ -394,13 +394,13 @@ button.v2-card:active{transform:scale(.98)}
 .v2-wheels{display:flex;gap:4px;background:var(--bg);border-radius:22px;padding:10px 6px}
 .v2-wheel-wrap{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px}
 .v2-wheel-label{font-size:13px;font-weight:600;color:var(--ink-2)}
-.v2-wheel-box{position:relative;width:100%;perspective:500px}
+.v2-wheel{position:relative;width:100%;overflow:hidden;touch-action:none;outline:none;perspective:500px;cursor:grab;
+  -webkit-mask-image:linear-gradient(to bottom,transparent,#000 26%,#000 74%,transparent);mask-image:linear-gradient(to bottom,transparent,#000 26%,#000 74%,transparent)}
+.v2-wheel:active{cursor:grabbing}
 .v2-wheel-band{position:absolute;left:2px;right:2px;border-radius:14px;background:var(--card);box-shadow:0 1px 4px rgba(28,25,21,.08)}
-.v2-wheel{position:relative;height:100%;overflow-y:scroll;scroll-snap-type:y mandatory;scrollbar-width:none;overscroll-behavior:contain;outline:none;
-  -webkit-mask-image:linear-gradient(to bottom,transparent,#000 28%,#000 72%,transparent);mask-image:linear-gradient(to bottom,transparent,#000 28%,#000 72%,transparent)}
-.v2-wheel::-webkit-scrollbar{display:none}
+.v2-wheel-list{position:absolute;left:0;right:0;top:0;will-change:transform}
 .v2-wheel:focus-visible{box-shadow:inset 0 0 0 2px var(--ink);border-radius:14px}
-.v2-wheel-row{scroll-snap-align:center;display:flex;align-items:center;justify-content:center;gap:1px;font-size:19px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--ink);cursor:pointer;-webkit-user-select:none;user-select:none;transition:font-size .12s}
+.v2-wheel-row{display:flex;align-items:center;justify-content:center;gap:1px;font-size:19px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--ink);cursor:pointer;-webkit-user-select:none;user-select:none;transition:font-size .12s}
 .v2-wheel-row.on{font-size:22px;font-weight:700}
 .v2-wheel-row small{font-size:12px;font-weight:600;color:var(--ink-2);margin-left:2px}
 /* マイセット: one tappable line of numbers instead of three steppers */
@@ -411,3 +411,6 @@ button.v2-card:active{transform:scale(.98)}
 .v2-load-btn span:last-child{font-size:13px;font-weight:600;color:var(--ink-2)}
 .v2-mini-value{border:none!important;background:none!important;width:auto!important;height:auto!important;padding:4px 8px;border-radius:12px;display:flex;align-items:baseline;gap:1px}
 .v2-mini-value:active{background:var(--card)!important}
+.v2-wheels-inline{padding:8px 6px;margin-bottom:12px}
+.v2-chart-range{margin-top:14px;width:fit-content}
+.v2-wheel-short{-webkit-mask-image:linear-gradient(to bottom,transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(to bottom,transparent,#000 14%,#000 86%,transparent)}

@@ -25,6 +25,11 @@ export default function Shell({ profile }) {
   useOutboxSync()
   const { session, dispatch, start } = useSession()
   const queryClient = useQueryClient()
+  const goTab = (id) => {
+    if (id === tab) return
+    setTab(id)
+    window.scrollTo(0, 0) // also stops a glide still running on the old tab
+  }
 
   if (session) return <Session session={session} dispatch={dispatch} />
   if (mySetsOpen) return <MySets profile={profile} onBack={() => setMySetsOpen(false)} />
@@ -40,7 +45,7 @@ export default function Shell({ profile }) {
           <Home
             profile={profile}
             onStart={start}
-            onOpenRecords={() => setTab('records')}
+            onOpenRecords={() => goTab('records')}
             onOpenSettings={() => setSettingsOpen(true)}
             onOpenMySets={() => setMySetsOpen(true)}
           />
@@ -51,7 +56,11 @@ export default function Shell({ profile }) {
       </main>
       <nav className="v2-nav" aria-label="メインメニュー">
         {TABS.map(t => (
-          <button key={t.id} aria-current={tab === t.id ? 'page' : undefined} onClick={() => setTab(t.id)}>
+          // Touch switches on touchstart: on iPhone the first tap while the page is still
+          // gliding only stops the glide and never becomes a click.
+          <button key={t.id} aria-current={tab === t.id ? 'page' : undefined}
+            onTouchStart={() => goTab(t.id)}
+            onClick={() => goTab(t.id)}>
             <Icon name={t.id} />
             <span>{t.label}</span>
           </button>
