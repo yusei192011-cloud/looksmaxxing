@@ -24,7 +24,7 @@ export function useMotif() {
   return useSyncExternalStore(fn => { listeners.add(fn); return () => listeners.delete(fn) }, () => current)
 }
 
-const FILL = { none: '#FFFFFF', light: '#D6D6D2', mid: '#8E8E8A', heavy: '#141414', today: '#FFFFFF' }
+const FILL = { none: '#FFFCF7', light: '#D9D2C6', mid: '#918A7F', heavy: '#1C1915', today: '#FFFCF7' }
 
 export default function Plate({ level, size = 36, motif: forced }) {
   const chosen = useMotif()
@@ -34,10 +34,10 @@ export default function Plate({ level, size = 36, motif: forced }) {
   const today = level === 'today'
 
   if (motif === 'dumbbell') {
-    const stroke = none ? '#C8C8C4' : today ? '#141414' : fill
+    const stroke = none ? '#CBC4B8' : today ? '#1C1915' : fill
     return (
       <svg width={size} height={size} viewBox="0 0 36 36" aria-hidden="true">
-        <rect x="9.5" y="15.5" width="17" height="5" fill={none ? '#C8C8C4' : today ? '#141414' : fill} />
+        <rect x="9.5" y="15.5" width="17" height="5" fill={none ? '#CBC4B8' : today ? '#1C1915' : fill} />
         {[4, 22].map(x => (
           <rect key={x} x={x} y="6" width="10" height="24" rx="4" fill={fill} stroke={stroke}
             strokeWidth={today ? 2 : 1.5} strokeDasharray={none ? '2 2' : undefined} />
@@ -48,12 +48,12 @@ export default function Plate({ level, size = 36, motif: forced }) {
 
   if (motif === 'flame') {
     // Rest days keep a small ember (火種) so the streak never looks "dead".
-    const stroke = none ? '#B5B5B0' : today ? '#141414' : fill
+    const stroke = none ? '#B8B0A4' : today ? '#1C1915' : fill
     return (
       <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
         <path d="M12 2C13 6 18 8 18 14a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-4-1-6 1-9z" fill={fill} stroke={stroke}
           strokeWidth="1.4" strokeDasharray={none ? '2 2' : undefined} strokeLinejoin="round" />
-        {(none || today) && <circle cx="12" cy="16.5" r="2" fill={none ? '#D9822B' : '#141414'} />}
+        {(none || today) && <circle cx="12" cy="16.5" r="2" fill={none ? '#D9822B' : '#1C1915'} />}
       </svg>
     )
   }

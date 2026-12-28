@@ -89,7 +89,7 @@ export default function Settings({ profile, onBack }) {
           {MOTIFS.map(m => (
             <button key={m.id} role="radio" aria-checked={motif === m.id} className={motif === m.id ? 'on' : ''} onClick={() => setMotif(m.id)}>
               <div className="v2-motif-row" aria-hidden="true">
-                {['heavy', 'mid', 'none', 'today'].map(l => <Plate key={l} level={l} size={22} motif={m.id} />)}
+                {['heavy', 'mid', 'none', 'today'].map(l => <Plate key={l} level={l} size={19} motif={m.id} />)}
               </div>
               <span>{m.label}</span>
             </button>

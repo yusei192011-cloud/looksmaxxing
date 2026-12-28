@@ -7,9 +7,9 @@ import { shortDate } from './recordsData'
 
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Tooltip, Filler)
 
-const INK = '#141414'
-const GRID = '#EDEDEA'
-const AXIS = '#444442'
+const INK = '#1C1915'
+const GRID = '#EEE8DE'
+const AXIS = '#4A453E'
 const reduceMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 
 // One series in the app's ink: 2px line, 8px points, recessive grid, hover
@@ -27,7 +27,7 @@ export default function LineChart({ points, unit, label }) {
       pointRadius: points.length > 30 ? 0 : 4,
       pointHoverRadius: 6,
       pointBackgroundColor: INK,
-      pointBorderColor: '#fff',
+      pointBorderColor: '#FFFCF7',
       pointBorderWidth: 2,
       tension: 0.25,
       fill: false,
@@ -51,7 +51,7 @@ export default function LineChart({ points, unit, label }) {
     plugins: {
       legend: { display: false },
       tooltip: {
-        backgroundColor: INK, titleColor: '#fff', bodyColor: '#fff', displayColors: false,
+        backgroundColor: INK, titleColor: '#FFFCF7', bodyColor: '#FFFCF7', displayColors: false,
         padding: 10, cornerRadius: 12,
         titleFont: { family: 'DM Sans', size: 13 }, bodyFont: { family: 'DM Sans', size: 15, weight: '600' },
         callbacks: { label: (ctx) => `${ctx.parsed.y}${unit}` },
