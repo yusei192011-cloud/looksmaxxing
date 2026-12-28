@@ -1,8 +1,9 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 
 const CLOSE_DISTANCE = 110 // px dragged down that closes the sheet
 const CLOSE_SPEED = 0.6    // px/ms: a quick flick also closes it
+const EXIT_MS = 260        // matches .closing animation in theme.css
 
 // Bottom sheet: backdrop tap / Esc / swipe down closes, focus moves into it, page doesn't scroll behind.
 // `tall`: fixed height (list scrolls inside), so filtering a list doesn't make the sheet jump.
@@ -10,6 +11,17 @@ export default function Sheet({ open, title, onClose, children, tall = false }) 
   const ref = useRef(null)
   const closeRef = useRef(onClose)
   closeRef.current = onClose
+  // Stay mounted for a moment after `open` turns false so the sheet can slide away.
+  const [shown, setShown] = useState(open)
+  const [closing, setClosing] = useState(false)
+  if (open && !shown) setShown(true)
+  if (open && closing) setClosing(false)
+  if (!open && shown && !closing) setClosing(true)
+  useEffect(() => {
+    if (!closing) return
+    const t = setTimeout(() => { setShown(false); setClosing(false) }, EXIT_MS)
+    return () => clearTimeout(t)
+  }, [closing])
 
   useEffect(() => {
     if (!open) return
@@ -31,6 +43,9 @@ export default function Sheet({ open, title, onClose, children, tall = false }) 
   useEffect(() => {
     const sheet = ref.current
     if (!open || !sheet) return
+    // Reopened before a swipe-close finished: put the sheet back on screen.
+    sheet.style.transform = ''
+    delete sheet.dataset.swiped
     let drag = null
 
     const scrollerOf = (el) => el.closest('.v2-sheet-scroll') || sheet
@@ -59,6 +74,7 @@ export default function Sheet({ open, title, onClose, children, tall = false }) 
       sheet.style.transition = 'transform .2s ease-out'
       if (close) {
         sheet.style.transform = 'translateY(100%)'
+        sheet.dataset.swiped = '1' // already off screen: skip the exit animation
         setTimeout(() => closeRef.current(), 180)
       } else {
         sheet.style.transform = ''
@@ -78,9 +94,9 @@ export default function Sheet({ open, title, onClose, children, tall = false }) 
     }
   }, [open])
 
-  if (!open) return null
+  if (!shown) return null
   return createPortal(
-    <div className="v2-sheet-backdrop" onClick={onClose}>
+    <div className={`v2-sheet-backdrop${closing ? ' closing' : ''}`} onClick={closing ? undefined : onClose}>
       <div className={`v2-sheet${tall ? ' v2-sheet-tall' : ''}`} role="dialog" aria-modal="true" aria-label={title} tabIndex={-1} ref={ref}
         onClick={e => e.stopPropagation()}>
         <div className="v2-sheet-grip" aria-hidden="true" />

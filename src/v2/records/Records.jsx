@@ -6,6 +6,7 @@ import { Icon } from '../icons'
 import Plate from '../components/Plate'
 import Sheet from '../components/Sheet'
 import Stepper from '../components/Stepper'
+import CountUp from '../components/CountUp'
 import { WEEKDAYS, byDay, dayLabel, groupsOf, monthGrid, monthStats } from './recordsData'
 
 // Charts (Chart.js, ~200 KB) load only when グラフ is opened, so app start stays light.
@@ -41,7 +42,9 @@ export default function Records() {
         <button role="tab" aria-selected={view === 'graph'} className={view === 'graph' ? 'on' : ''} onClick={() => setView('graph')}>グラフ</button>
       </div>
 
-      {view === 'calendar' ? <CalendarView y={ym.y} m={ym.m} /> : <Suspense fallback={<div className="v2-card" style={{ height: 260 }} />}><GraphView /></Suspense>}
+      <div className="v2-enter" key={view === 'calendar' ? `c${ym.y}-${ym.m}` : 'g'}>
+        {view === 'calendar' ? <CalendarView y={ym.y} m={ym.m} /> : <Suspense fallback={<GraphSkeleton />}><GraphView /></Suspense>}
+      </div>
     </>
   )
 }
@@ -68,7 +71,7 @@ function CalendarView({ y, m }) {
         <div className="v2-cal" role="grid">
           {WEEKDAYS.map(w => <div key={w} className="v2-cal-wd" aria-hidden="true">{w}</div>)}
           {cells.map((c, i) => c === null ? <div key={`b${i}`} /> : (
-            <button key={c.key} className={`v2-cal-day${c.key === selected ? ' on' : ''}`}
+            <button key={c.key} style={{ '--i': i }} className={`v2-cal-day${c.key === selected ? ' on' : ''}`}
               onClick={() => setPicked(c.key)}
               aria-label={`${m + 1}月${c.date}日${days[c.key] ? '、トレーニングした日' : ''}`}
               aria-pressed={c.key === selected}>
@@ -105,10 +108,10 @@ function CalendarView({ y, m }) {
       )}
 
       <div className="v2-stats">
-        <div><b>{stats.sessions}<small>回</small></b><span>この月</span></div>
-        <div><b>{stats.perWeek}<small>回</small></b><span>週の平均</span></div>
+        <div><b><CountUp value={stats.sessions} from={0} /><small>回</small></b><span>この月</span></div>
+        <div><b><CountUp value={Number(stats.perWeek)} from={0} decimals={1} /><small>回</small></b><span>週の平均</span></div>
         <div>
-          <b>{stats.best ? <>+{stats.best.gain}<small>kg</small></> : '—'}</b>
+          <b>{stats.best ? <>+<CountUp value={Number(stats.best.gain)} from={0} decimals={2} /><small>kg</small></> : '—'}</b>
           <span>{stats.best ? stats.best.name : 'いちばんの伸び'}</span>
         </div>
       </div>
@@ -125,12 +128,15 @@ function EditSheet({ record, onClose }) {
   const [draft, setDraft] = useState(null)
   const [confirmDelete, setConfirmDelete] = useState(false)
 
-  // Fresh draft each time a different record opens.
-  if (record && draft?.id !== record.id) {
-    setDraft({ id: record.id, weight: record.weight, reps: record.reps, sets: record.sets })
+  const [opened, setOpened] = useState(null)
+  // Fresh draft each time the sheet opens (even for the same record again).
+  if (record !== opened) {
+    setOpened(record)
+    if (record) setDraft({ id: record.id, exercise: record.exercise, weight: record.weight, reps: record.reps, sets: record.sets })
     setConfirmDelete(false)
   }
-  if (!record || !draft) return null
+  // The draft outlives `record` so the sheet still shows its content while sliding away.
+  if (!draft) return null
 
   const step = draft.weight < 20 ? 1 : 2.5
   const set = (field, v) => setDraft(d => ({ ...d, [field]: v }))
@@ -154,7 +160,7 @@ function EditSheet({ record, onClose }) {
   }
 
   return (
-    <Sheet open title={record.exercise} onClose={onClose}>
+    <Sheet open={!!record} title={draft.exercise} onClose={onClose}>
       <div className="v2-field-label" style={{ marginTop: 0 }}>重さ</div>
       <Stepper label="重さ" value={draft.weight} unit={draft.weight > 0 ? 'kg' : ''} format={v => (v > 0 ? v : '自重')}
         onMinus={() => set('weight', Math.max(0, Math.round((draft.weight - step) * 4) / 4))}
@@ -172,5 +178,19 @@ function EditSheet({ record, onClose }) {
         )}
       </div>
     </Sheet>
+  )
+}
+
+function GraphSkeleton() {
+  return (
+    <>
+      {[0, 1].map(k => (
+        <div key={k} className="v2-skel-card" aria-hidden="true">
+          <div className="v2-skel" style={{ width: 90, height: 18 }} />
+          <div className="v2-skel" style={{ width: 140, height: 36 }} />
+          <div className="v2-skel" style={{ height: 160 }} />
+        </div>
+      ))}
+    </>
   )
 }

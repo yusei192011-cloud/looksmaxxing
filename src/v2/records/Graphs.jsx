@@ -5,6 +5,7 @@ import { useToast } from '../../components/Toast'
 import { toLocalDateStr } from '../../lib/formatDate'
 import Sheet from '../components/Sheet'
 import Stepper from '../components/Stepper'
+import CountUp from '../components/CountUp'
 import LineChart from './LineChart'
 import { GROUP_JA, exerciseSeries, exercisesByUse } from './recordsData'
 
@@ -44,8 +45,8 @@ export default function GraphView() {
             <button className="v2-select" onClick={() => setPickerOpen(true)} aria-haspopup="dialog" aria-label={`種目：${exercise}。タップして変える`}>
               <span>{exercise}</span><span aria-hidden="true">▾</span>
             </button>
-            <Hero value={last} first={first} unit={unit} count={series.points.length} />
-            <LineChart points={series.points} unit={unit} label={exercise} />
+            <Hero key={exercise} value={last} first={first} unit={unit} count={series.points.length} />
+            <LineChart key={exercise} points={series.points} unit={unit} label={exercise} />
           </>
         ) : <p className="v2-sub" style={{ paddingTop: 8 }}>筋トレを記録すると、ここに伸びが出ます</p>}
       </section>
@@ -104,15 +105,20 @@ function Hero({ value, first, unit, count }) {
   const diff = Math.round((value - first) * 10) / 10
   return (
     <div className="v2-hero">
-      <b>{value}<small>{unit}</small></b>
+      {/* counts from the first record up to now: the growth plays out */}
+      <b><CountUp value={value} from={first} decimals={1} ms={900} /><small>{unit}</small></b>
       <span className="v2-delta">{count > 1 ? `最初から ${diff >= 0 ? '+' : ''}${diff}${unit}` : '1回目の記録'}</span>
     </div>
   )
 }
 
-// Lots of exercises: filter by body part, then pick from a list.
+// Lots of exercises: type to narrow (hiragana finds katakana names), or filter by body part.
+const toKatakana = (t) => t.replace(/[\u3041-\u3096]/g, ch => String.fromCharCode(ch.charCodeAt(0) + 0x60))
+const normalize = (t) => toKatakana(t.normalize('NFKC').toLowerCase()).replace(/[\s・ー-]/g, '')
+
 function ExercisePicker({ open, records, exercises, current, onPick, onClose }) {
   const [group, setGroup] = useState('all')
+  const [query, setQuery] = useState('')
   const info = useMemo(() => {
     const m = {}
     for (const r of records) {
@@ -122,10 +128,17 @@ function ExercisePicker({ open, records, exercises, current, onPick, onClose }) 
     return m
   }, [records])
   const groups = ['chest', 'back', 'shoulder', 'arms', 'legs', 'abs', 'other'].filter(g => exercises.some(e => info[e]?.group === g))
-  const shown = exercises.filter(e => group === 'all' || info[e]?.group === group)
+  const q = normalize(query)
+  const shown = exercises
+    .filter(e => group === 'all' || info[e]?.group === group)
+    .filter(e => !q || normalize(e).includes(q))
+    // names that start with what was typed come first
+    .sort((a, b) => (q ? Number(!normalize(a).startsWith(q)) - Number(!normalize(b).startsWith(q)) : 0))
 
   return (
-    <Sheet open={open} title="種目をえらぶ" onClose={onClose} tall>
+    <Sheet open={open} title="種目をえらぶ" onClose={() => { setQuery(''); onClose() }} tall>
+      <input className="v2-search" type="search" value={query} onChange={e => setQuery(e.target.value)}
+        placeholder="種目名でさがす（例：べんち）" aria-label="種目名でさがす" enterKeyHint="search" autoComplete="off" />
       <div className="v2-filter-chips" role="radiogroup" aria-label="部位でしぼる">
         {['all', ...groups].map(g => (
           <button key={g} role="radio" aria-checked={group === g} className={group === g ? 'on' : ''} onClick={() => setGroup(g)}>
@@ -133,16 +146,26 @@ function ExercisePicker({ open, records, exercises, current, onPick, onClose }) 
           </button>
         ))}
       </div>
-      <ul className="v2-ex-list v2-sheet-scroll">
+      <ul className="v2-ex-list v2-sheet-scroll" aria-live="polite">
         {shown.map(e => (
           <li key={e}>
-            <button onClick={() => onPick(e)} aria-current={e === current ? 'true' : undefined}>
-              <span className="v2-menu-name">{e}</span>
+            <button onClick={() => { setQuery(''); onPick(e) }} aria-current={e === current ? 'true' : undefined}>
+              <span className="v2-menu-name"><Highlight text={e} query={query} /></span>
               <span className="v2-ex-status">{info[e]?.days.size ?? 0}回</span>
             </button>
           </li>
         ))}
+        {shown.length === 0 && <li className="v2-sub" style={{ padding: '16px 4px' }}>「{query}」に合う種目はありません</li>}
       </ul>
     </Sheet>
   )
+}
+
+// Marks the typed part inside the name. Matching ignores kana type, so map back by position.
+function Highlight({ text, query }) {
+  const q = toKatakana(query.trim().normalize('NFKC').toLowerCase())
+  if (!q) return text
+  const at = toKatakana(text.normalize('NFKC').toLowerCase()).indexOf(q)
+  if (at < 0) return text
+  return <>{text.slice(0, at)}<mark>{text.slice(at, at + q.length)}</mark>{text.slice(at + q.length)}</>
 }

@@ -100,7 +100,7 @@ function Redeem({ onBack, onRedeemed }) {
       <div className="v2-entry-top">
         <button type="button" className="v2-round" aria-label="戻る" onClick={onBack}><Icon name="back" size={18} /></button>
       </div>
-      <div className="v2-entry-body">
+      <div className="v2-entry-body v2-enter">
         <h1 className="v2-q">引継ぎコードを入れよう</h1>
         <p className="v2-entry-desc">前のスマホの設定画面に出ている12文字のコードです。記録がこのスマホに移ります。</p>
         <input
@@ -203,7 +203,7 @@ function Wizard({ onDone, onHaveCode }) {
         <span className="v2-sub">{i + 1} / {STEPS.length}</span>
       </div>
 
-      <div className="v2-entry-body">
+      <div className="v2-entry-body v2-push-in" key={step}>
         {step === 'nickname' && (
           <>
             <h1 className="v2-q">なんて呼べばいい？</h1>
@@ -284,7 +284,7 @@ function CodeSaved({ code, redeemed, onContinue }) {
 
   return (
     <div className="v2-entry">
-      <div className="v2-entry-body" style={{ paddingTop: 72 }}>
+      <div className="v2-entry-body v2-enter" style={{ paddingTop: 72 }}>
         <h1 className="v2-q">{redeemed ? '引き継げました！' : '引継ぎコードを保存しよう'}</h1>
         <p className="v2-entry-desc">
           {redeemed ? 'このスマホ用の新しいコードです。前のコードはもう使えません。' : 'スマホを替えたときや、アプリが消えたとき、これがあれば記録が戻ります。'}

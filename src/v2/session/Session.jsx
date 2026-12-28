@@ -81,7 +81,7 @@ export default function Session({ session, dispatch }) {
   const nextLabel = pending === -1 ? '終わる' : sets.length ? '次の種目へ' : 'あとに回す'
 
   return (
-    <div className="v2-session">
+    <div className="v2-session v2-rise-in">
       <div className="v2-session-top">
         <button className="v2-round" aria-label="筋トレを終える" onClick={() => setCloseOpen(true)}><Icon name="close" size={18} /></button>
         <button className="v2-pill" onClick={() => setListOpen(true)} aria-label={`種目の一覧（${session.queue.length}種目中${session.index + 1}つ目）`}>
@@ -90,10 +90,10 @@ export default function Session({ session, dispatch }) {
         <a className="v2-round" href={formVideoUrl(item.exercise)} target="_blank" rel="noopener noreferrer" aria-label={`${item.exercise}のフォーム動画を見る`}><PlayIcon size={14} /></a>
       </div>
 
-      <h1 className="v2-session-name">{item.exercise}</h1>
-      <div className="v2-sub" style={{ marginTop: 4 }}>{setsGuide(item)}</div>
+      <h1 className="v2-session-name v2-push-in" key={`n${session.index}`}>{item.exercise}</h1>
+      <div className="v2-sub v2-push-in" style={{ marginTop: 4, animationDelay: '.04s' }} key={`g${session.index}`}>{setsGuide(item)}</div>
 
-      <div className="v2-coach">
+      <div className="v2-coach v2-push-in" style={{ animationDelay: '.08s' }} key={`c${session.index}`}>
         <div className="v2-coach-avatar" aria-hidden="true">コ</div>
         <p className="v2-coach-bubble">{coachLine(item)}</p>
       </div>
@@ -201,7 +201,7 @@ function Finished({ session, onHome }) {
   const minutes = Math.max(1, Math.round((Date.now() - session.startedAt) / 60000))
   return (
     <div className="v2-entry">
-      <div className="v2-entry-body" style={{ paddingTop: 64 }}>
+      <div className="v2-entry-body v2-enter" style={{ paddingTop: 64 }}>
         <h1 className="v2-q">{total ? 'おつかれさま！' : '今日はここまで'}</h1>
         <p className="v2-entry-desc">{total ? `${rows.length}種目・${total}セット・${minutes}分。しっかり記録しました！` : '記録したセットはありませんでした。また次がんばろう！'}</p>
         {rows.length > 0 && (

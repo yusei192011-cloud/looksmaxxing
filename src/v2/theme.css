@@ -252,3 +252,114 @@ button.v2-card{display:flex;width:calc(100% - 32px);border:none;text-align:left}
 .v2-motifs button.on{border-color:var(--ink);background:#fff}
 .v2-motifs span{font-size:14px;font-weight:600}
 .v2-motif-row{display:flex;gap:2px;align-items:center}
+
+/* ================= motion (12/28) =================
+   One easing family so everything moves alike: a quick start that settles softly (iOS-like). */
+:root{
+  --ease-out:cubic-bezier(.32,.72,0,1);
+  --ease-in:cubic-bezier(.4,0,1,1);
+  --ease-press:cubic-bezier(.3,.7,.4,1);
+}
+@keyframes v2-rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes v2-push{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}
+@keyframes v2-fade-in{from{opacity:0}to{opacity:1}}
+@keyframes v2-fade-out{from{opacity:1}to{opacity:0}}
+@keyframes v2-sheet-in{from{transform:translateY(100%)}to{transform:none}}
+@keyframes v2-sheet-out{from{transform:none}to{transform:translateY(100%)}}
+@keyframes v2-pop{0%{opacity:0;transform:scale(.6)}70%{opacity:1;transform:scale(1.06)}100%{transform:scale(1)}}
+@keyframes v2-bounce{0%{transform:scale(1)}40%{transform:scale(.82)}75%{transform:scale(1.08)}100%{transform:scale(1)}}
+@keyframes v2-spin{to{transform:rotate(360deg)}}
+@keyframes v2-shimmer{from{background-position:150% 0}to{background-position:-50% 0}}
+
+/* screens: content rises in, card by card.
+   fill-mode backwards (not both): once done the animation lets go, so :active and swipe transforms still work */
+.v2-enter>*{animation:v2-rise .45s var(--ease-out) backwards}
+.v2-enter>*:nth-child(2){animation-delay:.04s}
+.v2-enter>*:nth-child(3){animation-delay:.08s}
+.v2-enter>*:nth-child(4){animation-delay:.12s}
+.v2-enter>*:nth-child(5){animation-delay:.16s}
+.v2-enter>*:nth-child(n+6){animation-delay:.2s}
+.v2-push-in{animation:v2-push .4s var(--ease-out) backwards}
+.v2-fade{animation:v2-fade-in .3s ease-out both}
+
+/* press feedback: things you tap give a little */
+.v2-primary,.v2-outline,.v2-round,.v2-play,.v2-pill,.v2-small-btn,.v2-fix-btn,.v2-select,.v2-text-btn,
+.v2-filter-chips button,.v2-ex-list button,.v2-status-list button,.v2-freq button,.v2-motifs button,
+.v2-cal-day,.v2-nav button,.v2-seg button,.v2-chip-undo,.v2-stepper-btn,.v2-mini-stepper button,.v2-set-btn,button.v2-card{
+  transition:transform .18s var(--ease-press),background-color .2s,color .2s,border-color .2s,opacity .2s;
+}
+.v2-primary:active,.v2-outline:active,.v2-small-btn:active,.v2-select:active,.v2-ex-list button:active,.v2-status-list button:active,
+.v2-freq button:active,.v2-motifs button:active,.v2-set-btn:active{transform:scale(.97)}
+.v2-round:active,.v2-play:active,.v2-pill:active,.v2-fix-btn:active,.v2-filter-chips button:active,.v2-cal-day:active,
+.v2-stepper-btn:active,.v2-mini-stepper button:active,.v2-chip-undo:active,.v2-text-btn:active{transform:scale(.9)}
+button.v2-card:active{transform:scale(.98)}
+.v2-primary:disabled{opacity:.5}
+
+/* bottom nav: the chosen icon bounces */
+.v2-nav button[aria-current="page"] svg{animation:v2-bounce .4s var(--ease-press)}
+
+/* segmented controls: one black pill slides to the chosen option (CSS only, via :has) */
+.v2-seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;position:relative;--n:1;--i:0}
+.v2-seg button{position:relative;z-index:1}
+.v2-seg button.on{background:transparent}
+.v2-seg::before{content:'';position:absolute;top:3px;bottom:3px;left:3px;border-radius:15px;background:var(--ink);
+  width:calc((100% - 6px - (var(--n) - 1) * 4px) / var(--n));
+  transform:translateX(calc(var(--i) * (100% + 4px)));
+  transition:transform .38s var(--ease-out),opacity .2s;opacity:0}
+.v2-seg:has(>button.on)::before{opacity:1}
+.v2-view-toggle::before{border-radius:18px}
+.v2-seg:has(>button:nth-child(2):last-child){--n:2}
+.v2-seg:has(>button:nth-child(3):last-child){--n:3}
+.v2-seg:has(>button:nth-child(4):last-child){--n:4}
+.v2-seg:has(>button:nth-child(5):last-child){--n:5}
+.v2-seg:has(>button:nth-child(6):last-child){--n:6}
+.v2-seg:has(>button.on:nth-child(2)){--i:1}
+.v2-seg:has(>button.on:nth-child(3)){--i:2}
+.v2-seg:has(>button.on:nth-child(4)){--i:3}
+.v2-seg:has(>button.on:nth-child(5)){--i:4}
+.v2-seg:has(>button.on:nth-child(6)){--i:5}
+
+/* sheets: slide up, slide away */
+.v2-sheet-backdrop{animation:v2-fade-in .25s ease-out both}
+.v2-sheet{animation:v2-sheet-in .45s var(--ease-out) backwards}
+.v2-sheet-backdrop.closing{animation:v2-fade-out .26s ease-in both;pointer-events:none}
+.v2-sheet-backdrop.closing .v2-sheet{animation:v2-sheet-out .26s var(--ease-in) both}
+.v2-sheet-backdrop.closing .v2-sheet[data-swiped]{animation:none}
+
+/* week plates and calendar days pop in one after another */
+.v2-week li .v2-plate,.v2-week li>div:nth-child(2){animation:v2-pop .45s var(--ease-press) backwards;animation-delay:calc(var(--i,0) * 40ms + .1s)}
+.v2-cal-day>:first-child{animation:v2-pop .4s var(--ease-press) backwards;animation-delay:calc(var(--i,0) * 12ms)}
+
+/* session: a logged set pops into place */
+.v2-chip{animation:v2-pop .35s var(--ease-press) backwards}
+
+/* accordion (数字で見る etc.): smooth height via grid rows */
+.v2-accordion{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s var(--ease-out),opacity .25s;opacity:0}
+.v2-accordion.open{grid-template-rows:1fr;opacity:1}
+.v2-accordion>div{overflow:hidden;min-height:0}
+
+/* toast: springs up from the bottom */
+#toast{transform:translate(-50%,16px) scale(.96);transition:opacity .25s,transform .4s var(--ease-out);box-shadow:0 8px 24px rgba(0,0,0,.18)}
+#toast.show{transform:translate(-50%,0) scale(1)}
+
+/* skeleton screens while the first data loads */
+.v2-skel{background:linear-gradient(90deg,#E6E6E2 25%,#F2F2EF 37%,#E6E6E2 63%);background-size:400% 100%;animation:v2-shimmer 1.4s ease infinite;border-radius:12px}
+.v2-skel-card{margin:12px 16px 0;border-radius:var(--radius-card);background:var(--card);padding:18px 20px;display:flex;flex-direction:column;gap:12px}
+
+/* pull to refresh */
+.v2-ptr{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);width:40px;height:40px;margin-left:-20px;border-radius:20px;background:var(--card);
+  box-shadow:0 4px 16px rgba(0,0,0,.12);display:flex;align-items:center;justify-content:center;z-index:30;pointer-events:none;color:var(--ink)}
+.v2-ptr.spinning svg{animation:v2-spin .8s linear infinite}
+
+/* exercise search */
+.v2-search{width:100%;height:46px;border-radius:23px;border:1.5px solid var(--line);background:#fff;padding:0 16px 0 42px;font-size:16px;margin-bottom:10px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' fill='none' stroke='%23444442' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='8' cy='8' r='6'/%3E%3Cpath d='m16 16-3.6-3.6'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:16px center;transition:border-color .2s}
+.v2-search:focus{outline:none;border-color:var(--ink)}
+.v2-ex-list mark{background:#FFE58A;color:inherit;border-radius:3px;padding:0 1px}
+.v2-ex-list li{animation:v2-fade-in .2s ease-out both}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}
+}
+.v2-rise-in{animation:v2-rise .45s var(--ease-out) backwards}

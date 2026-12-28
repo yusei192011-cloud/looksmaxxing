@@ -29,6 +29,7 @@ export default function Settings({ profile, onBack }) {
         frequency: profile.frequency, heightCm: profile.height_cm, weightKg: profile.weight_kg, ...patch,
       })
       done?.()
+      showToast('保存しました')
     } catch {
       showToast('保存できませんでした。電波のいいところでもう一度試してみよう！')
     }
@@ -54,7 +55,7 @@ export default function Settings({ profile, onBack }) {
   }
 
   return (
-    <div className="v2-screen" style={{ paddingBottom: 40 }}>
+    <div className="v2-screen v2-push-in" style={{ paddingBottom: 40 }}>
       <header className="v2-header" style={{ alignItems: 'center' }}>
         <button className="v2-round" aria-label="ホームに戻る" onClick={onBack}><Icon name="back" size={18} /></button>
         <h1 className="v2-q" style={{ margin: 0, flex: 1 }}>設定</h1>

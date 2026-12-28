@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 import { useOutboxSync } from '../data/useOutboxSync'
 import { IS_DEMO } from '../lib/demo'
 import { Icon } from './icons'
@@ -7,6 +8,7 @@ import Session from './session/Session'
 import Records from './records/Records'
 import Settings from './settings/Settings'
 import { useSession } from './session/useSession'
+import PullToRefresh from './components/PullToRefresh'
 
 const TABS = [
   { id: 'home', label: 'ホーム' },
@@ -20,6 +22,7 @@ export default function Shell({ profile }) {
   const [settingsOpen, setSettingsOpen] = useState(false)
   useOutboxSync()
   const { session, dispatch, start } = useSession()
+  const queryClient = useQueryClient()
 
   if (session) return <Session session={session} dispatch={dispatch} />
   if (settingsOpen) return <Settings profile={profile} onBack={() => setSettingsOpen(false)} />
@@ -27,7 +30,9 @@ export default function Shell({ profile }) {
   return (
     <>
       {IS_DEMO && <div className="v2-demo-banner">デモ表示中（本物のデータは使っていません）</div>}
-      <main className="v2-screen">
+      <PullToRefresh onRefresh={() => queryClient.refetchQueries({ type: 'active' })} />
+      {/* key: switching tabs replays the rise-in animation */}
+      <main className="v2-screen v2-enter" key={tab}>
         {tab === 'home' && (
           <Home
             profile={profile}

@@ -9,6 +9,7 @@ import { todayLocalDate } from '../../lib/formatDate'
 import { Icon, PlayIcon } from '../icons'
 import Plate from '../components/Plate'
 import Sheet from '../components/Sheet'
+import CountUp from '../components/CountUp'
 import {
   MINUTE_OPTIONS, buildWeek, exerciseCountFor, formVideoUrl, formatLoad, greeting, loadMinutes, saveMinutes,
 } from './homeData'
@@ -80,11 +81,11 @@ export default function Home({ profile, onStart, onOpenRecords, onOpenSettings }
       <section className="v2-card" style={{ padding: '14px 18px 12px' }} aria-label="今週">
         <div className="v2-row-between" style={{ marginBottom: 12 }}>
           <div className="v2-card-title">今週</div>
-          <div className="v2-sub">{done} / {profile.frequency}回</div>
+          <div className="v2-sub"><CountUp value={done} from={0} ms={500} /> / {profile.frequency}回</div>
         </div>
         <ol className="v2-week">
-          {week.map(d => (
-            <li key={d.key} aria-label={`${d.label}曜 ${d.date}日 ${d.trained ? 'トレーニングした' : d.isToday ? '今日' : ''}`}>
+          {week.map((d, i) => (
+            <li key={d.key} style={{ '--i': i }} aria-label={`${d.label}曜 ${d.date}日 ${d.trained ? 'トレーニングした' : d.isToday ? '今日' : ''}`}>
               <span className="v2-week-label">{d.label}</span>
               <Plate level={d.level} />
               <span className={`v2-week-date${d.isToday ? ' today' : ''}`}>{d.date}</span>
