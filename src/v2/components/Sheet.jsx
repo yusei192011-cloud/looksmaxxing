@@ -1,7 +1,10 @@
 import { useEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
 
-// Bottom sheet: backdrop tap / Esc closes, focus moves into it, page doesn't scroll behind.
+const CLOSE_DISTANCE = 110 // px dragged down that closes the sheet
+const CLOSE_SPEED = 0.6    // px/ms: a quick flick also closes it
+
+// Bottom sheet: backdrop tap / Esc / swipe down closes, focus moves into it, page doesn't scroll behind.
 // `tall`: fixed height (list scrolls inside), so filtering a list doesn't make the sheet jump.
 export default function Sheet({ open, title, onClose, children, tall = false }) {
   const ref = useRef(null)
@@ -20,6 +23,58 @@ export default function Sheet({ open, title, onClose, children, tall = false }) 
       document.body.style.overflow = prevOverflow
       window.removeEventListener('keydown', onKey)
       prevFocus?.focus?.()
+    }
+  }, [open])
+
+  // Swipe down to close. Only starts when the list under the finger is scrolled to the top,
+  // so scrolling a long list still works.
+  useEffect(() => {
+    const sheet = ref.current
+    if (!open || !sheet) return
+    let drag = null
+
+    const scrollerOf = (el) => el.closest('.v2-sheet-scroll') || sheet
+    const onStart = (e) => {
+      if (e.touches.length !== 1) return
+      if (e.target.closest('input[type="range"], textarea')) return
+      drag = { y: e.touches[0].clientY, t: Date.now(), dy: 0, scroller: scrollerOf(e.target), active: false }
+    }
+    const onMove = (e) => {
+      if (!drag) return
+      const dy = e.touches[0].clientY - drag.y
+      if (!drag.active) {
+        if (dy <= 4) { if (dy < -4) drag = null; return }
+        if (drag.scroller.scrollTop > 0) { drag = null; return }
+        drag.active = true
+        sheet.style.transition = 'none'
+      }
+      e.preventDefault()
+      drag.dy = Math.max(0, dy)
+      sheet.style.transform = `translateY(${drag.dy}px)`
+    }
+    const onEnd = () => {
+      if (!drag?.active) { drag = null; return }
+      const speed = drag.dy / Math.max(1, Date.now() - drag.t)
+      const close = drag.dy > CLOSE_DISTANCE || (speed > CLOSE_SPEED && drag.dy > 30)
+      sheet.style.transition = 'transform .2s ease-out'
+      if (close) {
+        sheet.style.transform = 'translateY(100%)'
+        setTimeout(() => closeRef.current(), 180)
+      } else {
+        sheet.style.transform = ''
+      }
+      drag = null
+    }
+
+    sheet.addEventListener('touchstart', onStart, { passive: true })
+    sheet.addEventListener('touchmove', onMove, { passive: false })
+    sheet.addEventListener('touchend', onEnd)
+    sheet.addEventListener('touchcancel', onEnd)
+    return () => {
+      sheet.removeEventListener('touchstart', onStart)
+      sheet.removeEventListener('touchmove', onMove)
+      sheet.removeEventListener('touchend', onEnd)
+      sheet.removeEventListener('touchcancel', onEnd)
     }
   }, [open])
 
