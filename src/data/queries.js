@@ -45,6 +45,12 @@ export async function insertWorkoutRecord(supabase, rec) {
   if (error) throw error
 }
 
+// 記録を直す (needs the UPDATE policy from migration 0003).
+export async function updateWorkoutRecord(supabase, id, { weight, reps, sets }) {
+  const { error } = await supabase.from('workout_records').update({ weight, reps, sets }).eq('id', id)
+  if (error) throw error
+}
+
 export async function deleteWorkoutRecord(supabase, id) {
   const { error } = await supabase.from('workout_records').delete().eq('id', id)
   if (error) throw error

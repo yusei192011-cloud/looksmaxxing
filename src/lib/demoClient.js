@@ -38,7 +38,7 @@ function seed() {
   // `?demo` walks through onboarding first; `?demo=home` skips straight to
   // Home with a finished profile, for showing the app repeatedly.
   const profiles = new URLSearchParams(location.search).get('demo') === 'home'
-    ? [{ id: USER.id, nickname: 'タクヤ', experience: 'beginner', body_type: 'skinny', goal: 'lean_muscle', frequency: 3, height_cm: 172, weight_kg: 64 }]
+    ? [{ id: USER.id, member_no: 12, nickname: 'タクヤ', experience: 'beginner', body_type: 'skinny', goal: 'lean_muscle', frequency: 3, height_cm: 172, weight_kg: 64 }]
     : []
   return { workout_records: workouts, body_weight_records: bodyWeights, condition_checkins: [], user_profiles: profiles }
 }
@@ -70,6 +70,8 @@ function from(table) {
       const existing = rows.find(r => conflictCols.every(c => r[c] === payload[c]))
       if (existing) Object.assign(existing, payload)
       else rows.push({ id: payload.id ?? crypto.randomUUID(), created_at: new Date().toISOString(), ...payload })
+    } else if (op === 'update') {
+      rows.filter(matches).forEach(r => Object.assign(r, payload))
     } else if (op === 'delete') {
       db[table] = rows.filter(r => !matches(r))
     } else {
@@ -95,6 +97,7 @@ function from(table) {
       if (opts?.onConflict) conflictCols = opts.onConflict.split(',')
       return builder
     },
+    update: (row) => { op = 'update'; payload = row; return builder },
     delete: () => { op = 'delete'; return builder },
     then: (resolve, reject) => Promise.resolve().then(run).then(resolve, reject),
   }
@@ -102,13 +105,29 @@ function from(table) {
 }
 
 export function createDemoClient() {
-  const session = { user: USER }
+  // `?demo=welcome` starts signed out, to show the first-open screen.
+  const mode = new URLSearchParams(location.search).get('demo')
+  let session = mode === 'welcome' && !sessionStorage.getItem('lm_demo_signed_in') ? null : { user: USER }
+  const listeners = new Set()
   return {
     auth: {
       getSession: async () => ({ data: { session }, error: null }),
-      getUser: async () => ({ data: { user: USER }, error: null }),
-      onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }),
+      getUser: async () => (session
+        ? { data: { user: USER }, error: null }
+        : { data: { user: null }, error: new Error('not signed in') }),
+      signInAnonymously: async () => {
+        session = { user: USER }
+        try { sessionStorage.setItem('lm_demo_signed_in', '1') } catch { /* ignore */ }
+        listeners.forEach(fn => fn('SIGNED_IN', session))
+        return { data: { session, user: USER }, error: null }
+      },
+      onAuthStateChange: (fn) => {
+        listeners.add(fn)
+        return { data: { subscription: { unsubscribe() { listeners.delete(fn) } } } }
+      },
     },
     from,
+    // 引継ぎコード: issuing always works; redeeming is never accepted in a demo.
+    rpc: async (name) => ({ data: name === 'redeem_transfer_code' ? false : null, error: null }),
   }
 }

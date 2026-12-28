@@ -1,7 +1,6 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import './index.css'
-import App from './App.jsx'
+import App from './v2/App.jsx'
 
 // Registered unconditionally (not gated behind login, unlike the old
 // app-logic.js which only loaded post-auth) so the auth screen itself

@@ -1,0 +1,176 @@
+import { Suspense, lazy, useMemo, useState } from 'react'
+import { useDeleteWorkoutRecord, useUpdateWorkoutRecord, useWorkoutRecords } from '../../data/useWorkoutRecords'
+import { useToast } from '../../components/Toast'
+import { toLocalDateStr } from '../../lib/formatDate'
+import { Icon } from '../icons'
+import Plate from '../components/Plate'
+import Sheet from '../components/Sheet'
+import Stepper from '../components/Stepper'
+import { WEEKDAYS, byDay, dayLabel, groupsOf, monthGrid, monthStats } from './recordsData'
+
+// Charts (Chart.js, ~200 KB) load only when グラフ is opened, so app start stays light.
+const GraphView = lazy(() => import('./Graphs'))
+
+export default function Records() {
+  const [view, setView] = useState('calendar')
+  const now = new Date()
+  const [ym, setYm] = useState({ y: now.getFullYear(), m: now.getMonth() })
+  const move = (delta) => setYm(({ y, m }) => {
+    const d = new Date(y, m + delta, 1)
+    return { y: d.getFullYear(), m: d.getMonth() }
+  })
+  const isThisMonth = ym.y === now.getFullYear() && ym.m === now.getMonth()
+
+  return (
+    <>
+      <header className="v2-header">
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+          <div className="v2-eyebrow">記録</div>
+          <h1 className="v2-title">{view === 'calendar' ? `${ym.m + 1}月` : 'グラフ'}</h1>
+        </div>
+        {view === 'calendar' && (
+          <div style={{ display: 'flex', gap: 8 }}>
+            <button className="v2-round" aria-label="前の月" onClick={() => move(-1)}><Icon name="back" size={18} /></button>
+            <button className="v2-round" aria-label="次の月" onClick={() => move(1)} disabled={isThisMonth} style={isThisMonth ? { opacity: 0.35 } : undefined}><Icon name="next" size={18} /></button>
+          </div>
+        )}
+      </header>
+
+      <div className="v2-seg v2-seg-wide v2-view-toggle" role="tablist" aria-label="表示の切り替え">
+        <button role="tab" aria-selected={view === 'calendar'} className={view === 'calendar' ? 'on' : ''} onClick={() => setView('calendar')}>カレンダー</button>
+        <button role="tab" aria-selected={view === 'graph'} className={view === 'graph' ? 'on' : ''} onClick={() => setView('graph')}>グラフ</button>
+      </div>
+
+      {view === 'calendar' ? <CalendarView y={ym.y} m={ym.m} /> : <Suspense fallback={<div className="v2-card" style={{ height: 260 }} />}><GraphView /></Suspense>}
+    </>
+  )
+}
+
+/* ---------------- calendar ---------------- */
+
+function CalendarView({ y, m }) {
+  const { data: records } = useWorkoutRecords()
+  const days = useMemo(() => byDay(records), [records])
+  const cells = useMemo(() => monthGrid(y, m, days), [y, m, days])
+  const stats = useMemo(() => monthStats(y, m, days), [y, m, days])
+  const todayKey = toLocalDateStr(new Date())
+  const [picked, setPicked] = useState(null)
+  const [editing, setEditing] = useState(null)
+
+  // Default: today if trained, else the latest trained day of the month.
+  const monthKeys = cells.filter(c => c && days[c.key]).map(c => c.key)
+  const selected = picked && cells.some(c => c?.key === picked) ? picked : (days[todayKey] && monthKeys.includes(todayKey) ? todayKey : monthKeys.at(-1))
+  const rows = selected ? days[selected] || [] : []
+
+  return (
+    <>
+      <section className="v2-card" aria-label={`${y}年${m + 1}月のカレンダー`}>
+        <div className="v2-cal" role="grid">
+          {WEEKDAYS.map(w => <div key={w} className="v2-cal-wd" aria-hidden="true">{w}</div>)}
+          {cells.map((c, i) => c === null ? <div key={`b${i}`} /> : (
+            <button key={c.key} className={`v2-cal-day${c.key === selected ? ' on' : ''}`}
+              onClick={() => setPicked(c.key)}
+              aria-label={`${m + 1}月${c.date}日${days[c.key] ? '、トレーニングした日' : ''}`}
+              aria-pressed={c.key === selected}>
+              <Plate level={c.level === 'none' && c.key === todayKey ? 'today' : c.level} size={26} />
+              <span className={c.key === todayKey ? 'today' : ''}>{c.date}</span>
+            </button>
+          ))}
+        </div>
+      </section>
+
+      {selected ? (
+        <section className="v2-card" aria-label={`${dayLabel(selected)}の記録`}>
+          <div className="v2-row-between" style={{ marginBottom: 6 }}>
+            <div>
+              <div className="v2-card-title" style={{ fontSize: 16 }}>{dayLabel(selected)}</div>
+              {rows.length > 0 && <div className="v2-sub">{groupsOf(rows)}</div>}
+            </div>
+          </div>
+          {rows.length ? (
+            <ul className="v2-menu">
+              {rows.map(r => (
+                <li key={r.id}>
+                  <span className="v2-menu-name">{r.exercise}</span>
+                  <span className="v2-day-load">{r.weight > 0 ? `${r.weight}kg` : '自重'} × {r.reps} × {r.sets}セット</span>
+                  <button className="v2-fix-btn" onClick={() => setEditing(r)} disabled={String(r.id).startsWith('pending-')}
+                    aria-label={`${r.exercise} ${r.weight}kg ${r.reps}回 ${r.sets}セットを直す`}>直す</button>
+                </li>
+              ))}
+            </ul>
+          ) : <p className="v2-sub" style={{ padding: '8px 0' }}>この日の記録はありません</p>}
+        </section>
+      ) : (
+        <div className="v2-placeholder">この月はまだ記録がありません。<br />最初の1回をやってみよう！</div>
+      )}
+
+      <div className="v2-stats">
+        <div><b>{stats.sessions}<small>回</small></b><span>この月</span></div>
+        <div><b>{stats.perWeek}<small>回</small></b><span>週の平均</span></div>
+        <div>
+          <b>{stats.best ? <>+{stats.best.gain}<small>kg</small></> : '—'}</b>
+          <span>{stats.best ? stats.best.name : 'いちばんの伸び'}</span>
+        </div>
+      </div>
+
+      <EditSheet record={editing} onClose={() => setEditing(null)} />
+    </>
+  )
+}
+
+function EditSheet({ record, onClose }) {
+  const update = useUpdateWorkoutRecord()
+  const remove = useDeleteWorkoutRecord()
+  const { showToast } = useToast()
+  const [draft, setDraft] = useState(null)
+  const [confirmDelete, setConfirmDelete] = useState(false)
+
+  // Fresh draft each time a different record opens.
+  if (record && draft?.id !== record.id) {
+    setDraft({ id: record.id, weight: record.weight, reps: record.reps, sets: record.sets })
+    setConfirmDelete(false)
+  }
+  if (!record || !draft) return null
+
+  const step = draft.weight < 20 ? 1 : 2.5
+  const set = (field, v) => setDraft(d => ({ ...d, [field]: v }))
+  const save = async () => {
+    try {
+      await update.mutateAsync({ id: draft.id, weight: draft.weight, reps: draft.reps, sets: draft.sets })
+      showToast('直しました')
+      onClose()
+    } catch {
+      showToast('保存できませんでした。電波のいいところでもう一度試してみよう！')
+    }
+  }
+  const del = async () => {
+    try {
+      await remove.mutateAsync(draft.id)
+      showToast('消しました')
+      onClose()
+    } catch {
+      showToast('消せませんでした。電波のいいところでもう一度試してみよう！')
+    }
+  }
+
+  return (
+    <Sheet open title={record.exercise} onClose={onClose}>
+      <div className="v2-field-label" style={{ marginTop: 0 }}>重さ</div>
+      <Stepper label="重さ" value={draft.weight} unit={draft.weight > 0 ? 'kg' : ''} format={v => (v > 0 ? v : '自重')}
+        onMinus={() => set('weight', Math.max(0, Math.round((draft.weight - step) * 4) / 4))}
+        onPlus={() => set('weight', Math.round((draft.weight + step) * 4) / 4)} />
+      <div className="v2-field-label">回数</div>
+      <Stepper label="回数" value={draft.reps} unit="回" onMinus={() => set('reps', Math.max(1, draft.reps - 1))} onPlus={() => set('reps', Math.min(100, draft.reps + 1))} />
+      <div className="v2-field-label">セット数</div>
+      <Stepper label="セット数" value={draft.sets} unit="セット" onMinus={() => set('sets', Math.max(1, draft.sets - 1))} onPlus={() => set('sets', Math.min(20, draft.sets + 1))} />
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 10, alignItems: 'center', marginTop: 20 }}>
+        <button className="v2-primary" onClick={save} disabled={update.isPending}>{update.isPending ? '保存中…' : '保存する'}</button>
+        {confirmDelete ? (
+          <button className="v2-outline v2-danger-outline" onClick={del} disabled={remove.isPending}>本当に消す</button>
+        ) : (
+          <button className="v2-text-btn" onClick={() => setConfirmDelete(true)}>この記録を消す</button>
+        )}
+      </div>
+    </Sheet>
+  )
+}

@@ -1,0 +1,72 @@
+import { useState } from 'react'
+import { Line } from 'react-chartjs-2'
+import {
+  CategoryScale, Chart as ChartJS, Filler, LineElement, LinearScale, PointElement, Tooltip,
+} from 'chart.js'
+import { shortDate } from './recordsData'
+
+ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Tooltip, Filler)
+
+const INK = '#141414'
+const GRID = '#EDEDEA'
+const AXIS = '#444442'
+
+// One series in the app's ink: 2px line, 8px points, recessive grid, hover
+// tooltip on the nearest day. 「数字で見る」 opens the same data as a list.
+export default function LineChart({ points, unit, label }) {
+  const [table, setTable] = useState(false)
+  if (points.length === 0) return null
+
+  const data = {
+    labels: points.map(p => shortDate(p.key)),
+    datasets: [{
+      data: points.map(p => p.value),
+      borderColor: INK,
+      borderWidth: 2,
+      pointRadius: points.length > 30 ? 0 : 4,
+      pointHoverRadius: 6,
+      pointBackgroundColor: INK,
+      pointBorderColor: '#fff',
+      pointBorderWidth: 2,
+      tension: 0.25,
+      fill: false,
+    }],
+  }
+  const options = {
+    responsive: true,
+    maintainAspectRatio: false,
+    animation: false,
+    interaction: { mode: 'index', intersect: false },
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        backgroundColor: INK, titleColor: '#fff', bodyColor: '#fff', displayColors: false,
+        padding: 10, cornerRadius: 12,
+        titleFont: { family: 'DM Sans', size: 13 }, bodyFont: { family: 'DM Sans', size: 15, weight: '600' },
+        callbacks: { label: (ctx) => `${ctx.parsed.y}${unit}` },
+      },
+    },
+    scales: {
+      x: { grid: { display: false }, border: { display: false }, ticks: { color: AXIS, font: { family: 'DM Sans', size: 13, weight: '500' }, maxTicksLimit: 5, maxRotation: 0 } },
+      y: { grid: { color: GRID }, border: { display: false }, ticks: { color: AXIS, font: { family: 'DM Sans', size: 13, weight: '500' }, maxTicksLimit: 4, callback: v => `${v}${unit}` } },
+    },
+  }
+
+  return (
+    <>
+      <div className="v2-chart" role="img" aria-label={`${label}の推移：${shortDate(points[0].key)} ${points[0].value}${unit} から ${shortDate(points.at(-1).key)} ${points.at(-1).value}${unit}`}>
+        <Line data={data} options={options} />
+      </div>
+      <button className="v2-text-btn v2-chart-toggle" onClick={() => setTable(t => !t)} aria-expanded={table}>
+        {table ? '数字を閉じる' : '数字で見る'}
+      </button>
+      {table && (
+        <ul className="v2-chart-table">
+          {[...points].reverse().map(p => (
+            <li key={p.key}><span>{shortDate(p.key)}</span><b>{p.value}{unit}</b></li>
+          ))}
+        </ul>
+      )}
+    </>
+  )
+}

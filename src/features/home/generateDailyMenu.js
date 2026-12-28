@@ -12,7 +12,9 @@ function exerciseNamesForGroup(group, records, lang) {
 
 // Pure and swappable: a future AI-backed generator can return the exact
 // same shape and nothing else in the app needs to change.
-export function generateDailyMenu({ records, frequency, lang, rotation = 0, checkinsToday = [], profile = null }) {
+// exerciseCount (optional) comes from 「1回にかけられる時間」 and overrides the
+// experience-based default number of exercises.
+export function generateDailyMenu({ records, frequency, lang, rotation = 0, checkinsToday = [], profile = null, exerciseCount = null }) {
   const plan = getPlan(profile)
   const ranked = applyConditionOverrides(listGroupRecovery(records), checkinsToday)
   // sore/pain both mean "skip this group today" — pain is filtered explicitly
@@ -36,7 +38,7 @@ export function generateDailyMenu({ records, frequency, lang, rotation = 0, chec
   const names = orderForExperience(exerciseNamesForGroup(targetGroup, records, lang), plan)
   const offset = names.length ? rotation % names.length : 0
   const rotated = [...names.slice(offset), ...names.slice(0, offset)]
-  const chosen = rotated.slice(0, plan.exercises)
+  const chosen = rotated.slice(0, exerciseCount ?? plan.exercises)
 
   const exercises = chosen.map(exercise => {
     const target = nextTarget({ exercise, group: targetGroup, records, plan })

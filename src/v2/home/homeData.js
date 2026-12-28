@@ -1,0 +1,60 @@
+import { toLocalDateStr } from '../../lib/formatDate'
+import { storageKey } from '../../lib/demo'
+import { levelForSets } from '../components/Plate'
+
+const WEEKDAYS = ['月', '火', '水', '木', '金', '土', '日']
+
+// This calendar week (Mon–Sun) with a plate level per day.
+export function buildWeek(records, now = new Date()) {
+  const monday = new Date(now)
+  monday.setHours(0, 0, 0, 0)
+  monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7))
+  const setsByDay = {}
+  for (const r of records) {
+    const key = toLocalDateStr(new Date(r.date))
+    setsByDay[key] = (setsByDay[key] || 0) + (r.sets || 1)
+  }
+  const todayKey = toLocalDateStr(now)
+  return WEEKDAYS.map((label, i) => {
+    const d = new Date(monday)
+    d.setDate(monday.getDate() + i)
+    const key = toLocalDateStr(d)
+    const sets = setsByDay[key] || 0
+    const isToday = key === todayKey
+    return { key, label, date: d.getDate(), isToday, level: isToday && !sets ? 'today' : levelForSets(sets), trained: sets > 0 }
+  })
+}
+
+export function greeting(now = new Date()) {
+  const h = now.getHours()
+  if (h >= 4 && h < 11) return 'おはよう'
+  if (h >= 11 && h < 18) return 'こんにちは'
+  return 'こんばんは'
+}
+
+// 「1回にかけられる時間」→ number of exercises. Kept on the phone; the last
+// choice is the default next time.
+export const MINUTE_OPTIONS = [30, 45, 60]
+const MINUTES_KEY = storageKey('lmx_session_minutes')
+
+export function loadMinutes() {
+  try {
+    const v = Number(localStorage.getItem(MINUTES_KEY))
+    return MINUTE_OPTIONS.includes(v) ? v : 45
+  } catch { return 45 }
+}
+export function saveMinutes(v) {
+  try { localStorage.setItem(MINUTES_KEY, String(v)) } catch { /* ignore */ }
+}
+export function exerciseCountFor(minutes, planCount) {
+  if (minutes <= 30) return Math.min(3, planCount)
+  if (minutes <= 45) return Math.min(4, planCount)
+  return Math.max(5, planCount)
+}
+
+export const formatLoad = (ex) => `${ex.weight > 0 ? `${ex.weight}kg` : '自重'} × ${ex.reps}`
+
+// Until the self-shot videos exist, the play button opens a YouTube search.
+export function formVideoUrl(exercise) {
+  return `https://www.youtube.com/results?search_query=${encodeURIComponent(`${exercise} フォーム 初心者`)}`
+}

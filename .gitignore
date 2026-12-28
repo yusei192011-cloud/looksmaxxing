@@ -5,3 +5,14 @@ dist
 .env
 .env.local
 src/dev-harness.jsx
+
+# 事業の計画メモ（公開リポジトリに載せない）
+CLAUDE.md
+reading-notes/
+アプリ機能.md
+スコープ.md
+スケジュール.md
+マーケティング.md
+マーケ・資料要項.md
+改善.md
+改訂版.md
