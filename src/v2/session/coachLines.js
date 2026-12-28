@@ -9,6 +9,7 @@ export const COACH_LINES = {
   more: '前回より1回多い、{r}回を狙ってみよう！',
   lighter: '前回はきつめだったので、今日は{w}に下げてフォーム重視でいこう！',
   return: '久しぶりです！少し軽めの{w}から戻していこう！',
+  custom: '自分で組んだメニューです！{w}×{r}回、いってみよう！',
 }
 
 export function coachLine(item) {

@@ -1,16 +1,17 @@
 import { useMemo, useState } from 'react'
 import { useWorkoutRecords } from '../../data/useWorkoutRecords'
 import { useConditionCheckins, useUpsertConditionCheckin } from '../../data/useConditionCheckins'
-import { generateDailyMenu } from '../../features/home/generateDailyMenu'
+import { generateDailyMenu, planAhead } from '../../features/home/generateDailyMenu'
 import { getPlan } from '../../features/home/menuPlan'
 import { sessionsThisWeek } from '../../features/home/weeklyStats'
 import { GROUPS } from '../../features/workout/groups'
-import { todayLocalDate } from '../../lib/formatDate'
+import { toLocalDateStr, todayLocalDate } from '../../lib/formatDate'
 import { Icon, PlayIcon } from '../icons'
 import Plate from '../components/Plate'
 import Sheet from '../components/Sheet'
 import CountUp from '../components/CountUp'
 import { useToast } from '../../components/Toast'
+import { chooseSource, setToQueue, useMySets } from '../mysets/mySetsStore'
 import {
   MINUTE_OPTIONS, buildWeek, exerciseCountFor, formVideoUrl, formatLoad, greeting, loadMinutes, loadSplit, saveMinutes,
 } from './homeData'
@@ -24,7 +25,7 @@ const STATUS = [
   { id: 'pain', label: '痛い', desc: 'いつもと違う痛み・違和感' },
 ]
 
-export default function Home({ profile, onStart, onOpenRecords, onOpenSettings }) {
+export default function Home({ profile, onStart, onOpenRecords, onOpenSettings, onOpenMySets }) {
   const { data: records } = useWorkoutRecords()
   const { data: checkins } = useConditionCheckins()
   const upsertCheckin = useUpsertConditionCheckin()
@@ -32,6 +33,9 @@ export default function Home({ profile, onStart, onOpenRecords, onOpenSettings }
   const [checkGroups, setCheckGroups] = useState(null) // body parts asked about before starting
   const [answers, setAnswers] = useState({})
   const [split] = useState(loadSplit)
+  const [aheadOpen, setAheadOpen] = useState(false)
+  const [sourceOpen, setSourceOpen] = useState(false)
+  const { sets: mySets, selected: mySet } = useMySets()
   const { showToast } = useToast()
   const [conditionOpen, setConditionOpen] = useState(false)
   const today = todayLocalDate()
@@ -49,13 +53,22 @@ export default function Home({ profile, onStart, onOpenRecords, onOpenSettings }
       exerciseCount: exerciseCountFor(minutes, plan.exercises), split,
     })
   }, [records, profile, checkinsToday, minutes, split])
+  const ahead = useMemo(() => (aheadOpen ? planAhead({
+    records, frequency: profile.frequency, lang: 'ja', profile, split,
+    exerciseCount: exerciseCountFor(minutes, getPlan(profile).exercises),
+  }) : null), [aheadOpen, records, profile, split, minutes])
+  // Today's session is done: the list starts from the one after it.
+  const aheadList = ahead && trainedTodayOf(records, today) ? [...ahead.slice(1), ahead[0]] : ahead
   const week = useMemo(() => buildWeek(records, now), [records]) // eslint-disable-line react-hooks/exhaustive-deps
   const done = sessionsThisWeek(records)
   const trainedToday = week.find(d => d.isToday)?.trained
 
   const chooseMinutes = (m) => { setMinutes(m); saveMinutes(m) }
 
+  // マイセット: the user's own menu replaces おまかせ (it isn't changed by the check-in).
+  const queue = mySet ? setToQueue(mySet) : menu.exercises
   const start = () => {
+    if (mySet) { onStart(queue); return }
     if (!menu.exercises.length) return
     const missing = menu.groups.filter(g => !statusByGroup[g])
     if (missing.length) { setAnswers({}); setCheckGroups(missing); return }
@@ -74,7 +87,7 @@ export default function Home({ profile, onStart, onOpenRecords, onOpenSettings }
     onStart(menu.exercises)
   }
 
-  const title = menu.restDay ? '休みの日' : (menu.title ?? `${GROUP_JA[menu.targetGroup]}の日`)
+  const title = mySet ? mySet.name : menu.restDay ? '休みの日' : (menu.title ?? `${GROUP_JA[menu.targetGroup]}の日`)
 
   return (
     <>
@@ -95,27 +108,45 @@ export default function Home({ profile, onStart, onOpenRecords, onOpenSettings }
           <div className="v2-sub"><CountUp value={done} from={0} ms={500} /> / {profile.frequency}回</div>
         </div>
         <ol className="v2-week">
-          {week.map((d, i) => (
-            <li key={d.key} style={{ '--i': i }} aria-label={`${d.label}曜 ${d.date}日 ${d.trained ? 'トレーニングした' : d.isToday ? '今日' : ''}`}>
-              <span className="v2-week-label">{d.label}</span>
-              <Plate level={d.level} />
-              <span className={`v2-week-date${d.isToday ? ' today' : ''}`}>{d.date}</span>
-            </li>
-          ))}
+          {week.map((d, i) => {
+            const past = d.key < today
+            return (
+              <li key={d.key} style={{ '--i': i }}>
+                {/* past days → that day's log in 記録; today and later → the order of what comes next */}
+                <button className="v2-week-day" onClick={() => (past ? onOpenRecords() : setAheadOpen(true))}
+                  aria-label={`${d.label}曜 ${d.date}日${d.trained ? '、トレーニングした' : d.isToday ? '、今日' : ''}。${past ? '記録を見る' : 'この先の予定を見る'}`}>
+                  <span className="v2-week-label">{d.label}</span>
+                  <Plate level={d.level} />
+                  <span className={`v2-week-date${d.isToday ? ' today' : ''}`}>{d.date}</span>
+                </button>
+              </li>
+            )
+          })}
         </ol>
       </section>
 
       <section className="v2-card" aria-label="今日のメニュー">
-        <div className="v2-row-between" style={{ marginBottom: 8, gap: 8 }}>
+        <div className="v2-row-between" style={{ marginBottom: 4, gap: 8 }}>
           <div className="v2-card-title">今日のメニュー</div>
-          <div className="v2-seg" role="radiogroup" aria-label="今日かけられる時間">
-            {MINUTE_OPTIONS.map(m => (
-              <button key={m} role="radio" aria-checked={minutes === m} className={minutes === m ? 'on' : ''} onClick={() => chooseMinutes(m)}>{m}分</button>
-            ))}
-          </div>
+          {!mySet && (
+            <div className="v2-seg" role="radiogroup" aria-label="今日かけられる時間">
+              {MINUTE_OPTIONS.map(m => (
+                <button key={m} role="radio" aria-checked={minutes === m} className={minutes === m ? 'on' : ''} onClick={() => chooseMinutes(m)}>{m}分</button>
+              ))}
+            </div>
+          )}
+        </div>
+        <div className="v2-menu-source">
+          {mySets.length > 0 ? (
+            <button className="v2-select" style={{ marginTop: 0 }} onClick={() => setSourceOpen(true)} aria-haspopup="dialog"
+              aria-label={`メニュー：${mySet ? mySet.name : 'おまかせ'}。タップして変える`}>
+              <span>{mySet ? mySet.name : 'おまかせ'}</span><span aria-hidden="true">▾</span>
+            </button>
+          ) : <span className="v2-sub" style={{ fontSize: 14 }}>おまかせ</span>}
+          <button className="v2-text-btn" style={{ padding: '8px 2px', fontSize: 14 }} onClick={onOpenMySets}>自分で組む</button>
         </div>
 
-        {menu.restDay ? (
+        {!mySet && menu.restDay ? (
           <div className="v2-rest">
             <div className="v2-rest-title">今日は休みにしよう</div>
             <div className="v2-sub">体の調子に合わせて、今日は回復を優先します。休むのもトレーニングのうち！</div>
@@ -123,13 +154,13 @@ export default function Home({ profile, onStart, onOpenRecords, onOpenSettings }
         ) : (
           <>
             <ul className="v2-menu">
-              {menu.exercises.map(ex => (
+              {queue.map(ex => (
                 <li key={ex.exercise}>
                   <a className="v2-play" href={formVideoUrl(ex.exercise)} target="_blank" rel="noopener noreferrer" aria-label={`${ex.exercise}のフォーム動画を見る`}>
                     <PlayIcon />
                   </a>
                   <span className="v2-menu-name">{ex.exercise}</span>
-                  <span className="v2-menu-load">{formatLoad(ex)}</span>
+                  <span className="v2-menu-load">{formatLoad(ex)}{mySet && <small> × {ex.sets}</small>}</span>
                 </li>
               ))}
             </ul>
@@ -149,6 +180,45 @@ export default function Home({ profile, onStart, onOpenRecords, onOpenSettings }
           {TRAINABLE.map(g => <span key={g} className={`v2-dot ${statusByGroup[g] ?? 'unset'}`} />)}
         </div>
       </button>
+
+      <Sheet open={sourceOpen} title="今日のメニュー" onClose={() => setSourceOpen(false)}>
+        <div className="v2-status-list" role="radiogroup" aria-label="今日のメニュー">
+          {[{ id: 'auto', name: 'おまかせ', desc: title && !mySet ? `今日は${title}` : 'アプリが部位と重さを決めます' },
+            ...mySets.map(x => ({ id: x.id, name: x.name, desc: x.items.map(i => i.exercise).join('・') }))].map(o => {
+            const on = (mySet?.id ?? 'auto') === o.id
+            return (
+              <button key={o.id} role="radio" aria-checked={on} className={on ? 'on' : ''} onClick={() => { chooseSource(o.id); setSourceOpen(false) }}>
+                <span style={{ minWidth: 0 }}><b>{o.name}</b><small className="v2-ellipsis">{o.desc}</small></span>
+              </button>
+            )
+          })}
+        </div>
+        <button className="v2-text-btn" style={{ display: 'block', margin: '12px auto 0' }} onClick={() => { setSourceOpen(false); onOpenMySets() }}>マイセットを作る・直す</button>
+      </Sheet>
+
+      <Sheet open={aheadOpen} title="この先の予定" onClose={() => setAheadOpen(false)}>
+        {aheadList ? (
+          <>
+            <ol className="v2-ahead">
+              {aheadList.map((a, i) => (
+                <li key={a.dayType + i}>
+                  <span className="v2-ahead-no">{i === 0 ? (trainedToday ? '次の1回' : '今日') : `${i + 1}回目`}</span>
+                  <div>
+                    <b>{a.title}</b>
+                    <small>{a.exercises.map(e => e.exercise).join('・')}</small>
+                  </div>
+                </li>
+              ))}
+            </ol>
+            <p className="v2-fine" style={{ marginTop: 12 }}>
+              {aheadList.length > 1 ? 'この順番でくり返します。' : '毎回このメニューです。'}曜日は決めていないので、休んだ日があっても、次に行った日に続きから出ます
+            </p>
+          </>
+        ) : (
+          <p className="v2-sub">「1日1部位」は、その日一番休めている部位を選ぶので、先の予定は決まっていません。設定の「メニューの分け方」で変えられます</p>
+        )}
+        <button className="v2-primary" style={{ marginTop: 16 }} onClick={() => setAheadOpen(false)}>閉じる</button>
+      </Sheet>
 
       <Sheet open={!!checkGroups} title="今日の体の調子は？" onClose={() => setCheckGroups(null)}>
         <div className="v2-cond-grid">
@@ -188,6 +258,10 @@ export default function Home({ profile, onStart, onOpenRecords, onOpenSettings }
       </Sheet>
     </>
   )
+}
+
+function trainedTodayOf(records, today) {
+  return records.some(r => toLocalDateStr(new Date(r.date)) === today)
 }
 
 function conditionSummary(statusByGroup) {

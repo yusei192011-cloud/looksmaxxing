@@ -54,7 +54,7 @@ export function exerciseCountFor(minutes, planCount) {
 
 // How the week is split (おまかせ / 全身 / 3分割 / 上半身・下半身 / 1日1部位). Kept on the phone.
 const SPLIT_KEY = storageKey('lmx_split')
-const SPLIT_IDS = ['auto', 'full', 'ppl', 'upper_lower', 'single']
+const SPLIT_IDS = ['auto', 'full', 'ppl', 'upper_lower', 'upper_only', 'lower_only', 'single']
 export function loadSplit() {
   try {
     const v = localStorage.getItem(SPLIT_KEY)

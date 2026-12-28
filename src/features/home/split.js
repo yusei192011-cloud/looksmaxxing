@@ -10,6 +10,8 @@ export const SPLITS = [
   { id: 'full', label: '全身', desc: '毎回、胸・背中・脚・肩を少しずつ' },
   { id: 'ppl', label: '3分割', desc: '胸・肩 → 背中・腕 → 脚 の順に' },
   { id: 'upper_lower', label: '上半身・下半身', desc: '上半身と下半身を交互に' },
+  { id: 'upper_only', label: '上半身だけ', desc: '胸・肩と背中・腕を交互に', note: '脚もたまに鍛えると、体全体のバランスがよくなります' },
+  { id: 'lower_only', label: '下半身だけ', desc: '毎回、脚とお腹', note: '上半身もたまに鍛えると、体全体のバランスがよくなります' },
   { id: 'single', label: '1日1部位', desc: '一番休めている部位を1つ追い込む' },
 ]
 
@@ -38,6 +40,8 @@ export const CYCLES = {
   full: ['full'],
   ppl: ['push', 'pull', 'legs'],
   upper_lower: ['upper', 'lower'],
+  upper_only: ['push', 'pull'],
+  lower_only: ['lower'],
 }
 
 const TRICEPS = /トライセップ|フレンチ|スカル|プッシュダウン|キックバック|ナロー|ディップ|tricep|french|skull|pushdown|kickback/i

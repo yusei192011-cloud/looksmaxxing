@@ -64,6 +64,8 @@ export function weightStep(weight) {
 
 export function setsGuide(item) {
   const max = item.sets || 3
+  // マイセット: the user's own numbers, so no range
+  if (item.reason === 'custom') return `目標 ${item.reps}回 × ${max}セット`
   return `目安 ${item.repLow}〜${item.repHigh}回 × ${Math.max(2, max - 1)}〜${max}セット`
 }
 

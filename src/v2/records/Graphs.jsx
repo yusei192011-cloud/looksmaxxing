@@ -6,6 +6,7 @@ import { toLocalDateStr } from '../../lib/formatDate'
 import Sheet from '../components/Sheet'
 import Stepper from '../components/Stepper'
 import CountUp from '../components/CountUp'
+import { Highlight, searchExercises } from '../components/exerciseSearch'
 import LineChart from './LineChart'
 import { GROUP_JA, exerciseSeries, exercisesByUse } from './recordsData'
 
@@ -113,9 +114,6 @@ function Hero({ value, first, unit, count }) {
 }
 
 // Lots of exercises: type to narrow (hiragana finds katakana names), or filter by body part.
-const toKatakana = (t) => t.replace(/[\u3041-\u3096]/g, ch => String.fromCharCode(ch.charCodeAt(0) + 0x60))
-const normalize = (t) => toKatakana(t.normalize('NFKC').toLowerCase()).replace(/[\s・ー-]/g, '')
-
 function ExercisePicker({ open, records, exercises, current, onPick, onClose }) {
   const [group, setGroup] = useState('all')
   const [query, setQuery] = useState('')
@@ -128,12 +126,7 @@ function ExercisePicker({ open, records, exercises, current, onPick, onClose }) 
     return m
   }, [records])
   const groups = ['chest', 'back', 'shoulder', 'arms', 'legs', 'abs', 'other'].filter(g => exercises.some(e => info[e]?.group === g))
-  const q = normalize(query)
-  const shown = exercises
-    .filter(e => group === 'all' || info[e]?.group === group)
-    .filter(e => !q || normalize(e).includes(q))
-    // names that start with what was typed come first
-    .sort((a, b) => (q ? Number(!normalize(a).startsWith(q)) - Number(!normalize(b).startsWith(q)) : 0))
+  const shown = searchExercises(exercises.filter(e => group === 'all' || info[e]?.group === group), query)
 
   return (
     <Sheet open={open} title="種目をえらぶ" onClose={() => { setQuery(''); onClose() }} tall>
@@ -159,13 +152,4 @@ function ExercisePicker({ open, records, exercises, current, onPick, onClose }) 
       </ul>
     </Sheet>
   )
-}
-
-// Marks the typed part inside the name. Matching ignores kana type, so map back by position.
-function Highlight({ text, query }) {
-  const q = toKatakana(query.trim().normalize('NFKC').toLowerCase())
-  if (!q) return text
-  const at = toKatakana(text.normalize('NFKC').toLowerCase()).indexOf(q)
-  if (at < 0) return text
-  return <>{text.slice(0, at)}<mark>{text.slice(at, at + q.length)}</mark>{text.slice(at + q.length)}</>
 }

@@ -7,6 +7,7 @@ import Home from './home/Home'
 import Session from './session/Session'
 import Records from './records/Records'
 import Settings from './settings/Settings'
+import MySets from './mysets/MySets'
 import { useSession } from './session/useSession'
 import PullToRefresh from './components/PullToRefresh'
 
@@ -20,11 +21,13 @@ const TABS = [
 export default function Shell({ profile }) {
   const [tab, setTab] = useState('home')
   const [settingsOpen, setSettingsOpen] = useState(false)
+  const [mySetsOpen, setMySetsOpen] = useState(false)
   useOutboxSync()
   const { session, dispatch, start } = useSession()
   const queryClient = useQueryClient()
 
   if (session) return <Session session={session} dispatch={dispatch} />
+  if (mySetsOpen) return <MySets profile={profile} onBack={() => setMySetsOpen(false)} />
   if (settingsOpen) return <Settings profile={profile} onBack={() => setSettingsOpen(false)} />
 
   return (
@@ -39,6 +42,7 @@ export default function Shell({ profile }) {
             onStart={start}
             onOpenRecords={() => setTab('records')}
             onOpenSettings={() => setSettingsOpen(true)}
+            onOpenMySets={() => setMySetsOpen(true)}
           />
         )}
         {tab === 'meal' && <Placeholder title="食事" note="食事はステップ7で載せかえる" />}

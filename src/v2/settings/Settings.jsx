@@ -120,6 +120,7 @@ export default function Settings({ profile, onBack }) {
             </button>
           ))}
         </div>
+        {SPLITS.find(x => x.id === split)?.note && <p className="v2-fine" style={{ marginTop: 12 }}>{SPLITS.find(x => x.id === split).note}</p>}
         <p className="v2-fine" style={{ marginTop: 12 }}>週の量が同じなら、どの分け方でも筋肉の増え方はほとんど変わりません。続けやすいものを選んでみよう！</p>
       </Sheet>
 
