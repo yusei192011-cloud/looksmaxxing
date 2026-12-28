@@ -97,16 +97,18 @@ export default function Wheel({ options, value, onChange, format = v => v, label
 
     const onDown = (e) => {
       unlockAudio()
+      // A touch while it's still spinning means "stop here", not "pick the row I touched".
+      const wasSpinning = s.raf !== 0
       cancelAnimationFrame(s.raf)
       s.raf = 0
       box.setPointerCapture?.(e.pointerId)
-      s.drag = { y: e.clientY, start: s.offset, samples: [{ t: performance.now(), o: s.offset }], moved: false, target: e.target }
+      s.drag = { y: e.clientY, start: s.offset, samples: [{ t: performance.now(), o: s.offset }], moved: false, target: e.target, wasSpinning }
     }
     const onMove = (e) => {
       const d = s.drag
       if (!d) return
       const dy = e.clientY - d.y
-      if (Math.abs(dy) > 4) d.moved = true
+      if (Math.abs(dy) > 6) d.moved = true
       let o = d.start - dy
       // Rubber band past either end.
       if (o < 0) o = o / 3
@@ -121,23 +123,30 @@ export default function Wheel({ options, value, onChange, format = v => v, label
       const d = s.drag
       if (!d) return
       s.drag = null
+      const nearest = () => snapTo(Math.round(s.offset / ITEM))
       if (!d.moved) {
-        // Tap: go to the row that was tapped.
+        if (d.wasSpinning) { nearest(); return }
+        // Tap on a still dial: go to the row that was tapped.
         const row = d.target.closest?.('.v2-wheel-row')
         if (row) snapTo(Number(row.dataset.i))
-        else snapTo(Math.round(s.offset / ITEM))
+        else nearest()
         return
       }
-      const a = d.samples[0]
-      const b = d.samples[d.samples.length - 1]
-      const v = b.t > a.t ? (b.o - a.o) / (b.t - a.t) : 0 // px per ms
-      // Where a free spin would stop (decay time constant 325 ms, as iOS uses), rounded to a row.
-      const TAU = 325
-      const projected = s.offset + v * TAU
+      // Speed over the last moments of the drag. If the finger rested before lifting,
+      // there is no flick at all (12/28: small lifts were sending it spinning).
+      const now = performance.now()
+      const recent = d.samples.filter(p => now - p.t <= 80)
+      const a = recent[0]
+      const b = recent[recent.length - 1]
+      const v = recent.length >= 2 && b.t > a.t ? (b.o - a.o) / (b.t - a.t) : 0 // px per ms
+      const FLICK = 0.6 // below this it's a placement, not a flick
+      if (Math.abs(v) < FLICK) { nearest(); return }
+      // Only the speed above the threshold carries on, so a light flick moves a few rows
+      // and a hard one spins far. Decay time 220 ms: it stops sooner than page scrolling.
+      const TAU = 220
+      const projected = s.offset + Math.sign(v) * (Math.abs(v) - FLICK * 0.7) * TAU
       const target = Math.min(max(), Math.max(0, Math.round(projected / ITEM) * ITEM))
-      // A fast flick glides longer; a slow release just settles.
-      const tau = Math.abs(v) > 0.3 ? TAU : 120
-      glide(target, tau)
+      glide(target, 260)
     }
     const onWheel = (e) => {
       e.preventDefault()
