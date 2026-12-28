@@ -414,3 +414,7 @@ button.v2-card:active{transform:scale(.98)}
 .v2-wheels-inline{padding:8px 6px;margin-bottom:12px}
 .v2-chart-range{margin-top:14px;width:fit-content}
 .v2-wheel-short{-webkit-mask-image:linear-gradient(to bottom,transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(to bottom,transparent,#000 14%,#000 86%,transparent)}
+/* START: English caps, spaced out, a little arrow that nudges forward */
+.v2-start{font-family:"DM Sans",sans-serif;font-weight:700;letter-spacing:.22em;font-size:17px;display:flex;align-items:center;justify-content:center;gap:10px}
+.v2-start::after{content:"→";letter-spacing:0;font-size:18px;transition:transform .25s var(--ease-out)}
+.v2-start:active::after{transform:translateX(4px)}

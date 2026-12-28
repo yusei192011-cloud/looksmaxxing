@@ -164,8 +164,8 @@ export default function Home({ profile, onStart, onOpenRecords, onOpenSettings, 
                 </li>
               ))}
             </ul>
-            <button className="v2-primary" style={{ marginTop: 10 }} onClick={start}>
-              {trainedToday ? 'もう一回はじめる' : 'はじめる'}
+            <button className="v2-primary v2-start" style={{ marginTop: 10 }} onClick={start} aria-label={trainedToday ? "もう一回はじめる" : "はじめる"}>
+              {trainedToday ? 'START AGAIN' : 'START'}
             </button>
           </>
         )}
@@ -236,7 +236,7 @@ export default function Home({ profile, onStart, onOpenRecords, onOpenSettings, 
         </div>
         <p className="v2-fine" style={{ marginTop: 12 }}>筋肉痛や痛みがあるときは、その部位を外したメニューに変えます</p>
         <button className="v2-primary" style={{ marginTop: 16 }} onClick={startAfterCheckin} disabled={!allAnswered}>
-          {anyHurt ? 'メニューを見直す' : 'はじめる'}
+          {anyHurt ? 'メニューを見直す' : 'START'}
         </button>
       </Sheet>
 
