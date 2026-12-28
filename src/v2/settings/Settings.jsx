@@ -6,6 +6,8 @@ import Plate, { MOTIFS, setMotif, useMotif } from '../components/Plate'
 import Sheet from '../components/Sheet'
 import { formatCode, getSavedCode, issueTransferCode } from '../auth/transferCode'
 import { loadAutoStart, saveAutoStart } from '../session/useRestTimer'
+import { SPLITS, resolveSplit } from '../../features/home/split'
+import { loadSplit, saveSplit } from '../home/homeData'
 
 const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent)
 const isStandalone = window.matchMedia?.('(display-mode: standalone)').matches || navigator.standalone
@@ -21,6 +23,9 @@ export default function Settings({ profile, onBack }) {
   const [showCode, setShowCode] = useState(false)
   const [renewOpen, setRenewOpen] = useState(false)
   const [busy, setBusy] = useState(false)
+  const [split, setSplit] = useState(loadSplit)
+  const [splitOpen, setSplitOpen] = useState(false)
+  const chooseSplit = (id) => { setSplit(id); saveSplit(id); setSplitOpen(false); showToast('保存しました') }
 
   const saveProfile = async (patch, done) => {
     try {
@@ -83,6 +88,16 @@ export default function Settings({ profile, onBack }) {
         </div>
       </section>
 
+      <section className="v2-card" aria-label="メニューの分け方">
+        <button className="v2-set-row v2-set-btn" onClick={() => setSplitOpen(true)} style={{ minHeight: 0 }}>
+          <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 2 }}>
+            <span className="v2-card-title">メニューの分け方</span>
+            <span className="v2-sub">{split === 'auto' ? `おまかせ（今は${SPLITS.find(x => x.id === resolveSplit('auto', profile.frequency)).label}）` : SPLITS.find(x => x.id === split).label}</span>
+          </span>
+          <Icon name="next" size={16} />
+        </button>
+      </section>
+
       <section className="v2-card" aria-label="カレンダーのマーク">
         <div className="v2-card-title">カレンダーのマーク</div>
         <div className="v2-motifs" role="radiogroup" aria-label="マーク">
@@ -96,6 +111,17 @@ export default function Settings({ profile, onBack }) {
           ))}
         </div>
       </section>
+
+      <Sheet open={splitOpen} title="メニューの分け方" onClose={() => setSplitOpen(false)}>
+        <div className="v2-status-list" role="radiogroup" aria-label="メニューの分け方">
+          {SPLITS.map(x => (
+            <button key={x.id} role="radio" aria-checked={split === x.id} className={split === x.id ? 'on' : ''} onClick={() => chooseSplit(x.id)}>
+              <span><b>{x.label}</b><small>{x.id === 'auto' ? `週${profile.frequency}回なので「${SPLITS.find(y => y.id === resolveSplit('auto', profile.frequency)).label}」にします` : x.desc}</small></span>
+            </button>
+          ))}
+        </div>
+        <p className="v2-fine" style={{ marginTop: 12 }}>週の量が同じなら、どの分け方でも筋肉の増え方はほとんど変わりません。続けやすいものを選んでみよう！</p>
+      </Sheet>
 
       <section className="v2-card" aria-label="休憩タイマー">
         <label className="v2-set-row v2-toggle-row">

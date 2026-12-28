@@ -363,3 +363,5 @@ button.v2-card:active{transform:scale(.98)}
   *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}
 }
 .v2-rise-in{animation:v2-rise .45s var(--ease-out) backwards}
+.v2-status-list button{border:1.5px solid transparent}
+.v2-status-list button.on{border-color:var(--ink)}

@@ -10,8 +10,9 @@ import { Icon, PlayIcon } from '../icons'
 import Plate from '../components/Plate'
 import Sheet from '../components/Sheet'
 import CountUp from '../components/CountUp'
+import { useToast } from '../../components/Toast'
 import {
-  MINUTE_OPTIONS, buildWeek, exerciseCountFor, formVideoUrl, formatLoad, greeting, loadMinutes, saveMinutes,
+  MINUTE_OPTIONS, buildWeek, exerciseCountFor, formVideoUrl, formatLoad, greeting, loadMinutes, loadSplit, saveMinutes,
 } from './homeData'
 
 const GROUP_JA = Object.fromEntries(GROUPS.map(g => [g.id, g.name.ja]))
@@ -28,7 +29,10 @@ export default function Home({ profile, onStart, onOpenRecords, onOpenSettings }
   const { data: checkins } = useConditionCheckins()
   const upsertCheckin = useUpsertConditionCheckin()
   const [minutes, setMinutes] = useState(loadMinutes)
-  const [checkinOpen, setCheckinOpen] = useState(false)
+  const [checkGroups, setCheckGroups] = useState(null) // body parts asked about before starting
+  const [answers, setAnswers] = useState({})
+  const [split] = useState(loadSplit)
+  const { showToast } = useToast()
   const [conditionOpen, setConditionOpen] = useState(false)
   const today = todayLocalDate()
   const now = new Date()
@@ -42,9 +46,9 @@ export default function Home({ profile, onStart, onOpenRecords, onOpenSettings }
     const plan = getPlan(profile)
     return generateDailyMenu({
       records, frequency: profile.frequency, lang: 'ja', checkinsToday, profile,
-      exerciseCount: exerciseCountFor(minutes, plan.exercises),
+      exerciseCount: exerciseCountFor(minutes, plan.exercises), split,
     })
-  }, [records, profile, checkinsToday, minutes])
+  }, [records, profile, checkinsToday, minutes, split])
   const week = useMemo(() => buildWeek(records, now), [records]) // eslint-disable-line react-hooks/exhaustive-deps
   const done = sessionsThisWeek(records)
   const trainedToday = week.find(d => d.isToday)?.trained
@@ -53,17 +57,24 @@ export default function Home({ profile, onStart, onOpenRecords, onOpenSettings }
 
   const start = () => {
     if (!menu.exercises.length) return
-    if (!statusByGroup[menu.targetGroup]) { setCheckinOpen(true); return }
+    const missing = menu.groups.filter(g => !statusByGroup[g])
+    if (missing.length) { setAnswers({}); setCheckGroups(missing); return }
     onStart(menu.exercises)
   }
-  const answerCheckin = (status) => {
-    upsertCheckin.mutate({ group: menu.targetGroup, status, date: today })
-    setCheckinOpen(false)
-    // sore/pain: the menu regenerates without this body part; let them see it first.
-    if (status === 'good' || status === 'normal') onStart(menu.exercises)
+  const answer = (group, status) => {
+    setAnswers(a => ({ ...a, [group]: status }))
+    upsertCheckin.mutate({ group, status, date: today })
+  }
+  const allAnswered = checkGroups?.every(g => answers[g])
+  const anyHurt = checkGroups?.some(g => answers[g] === 'sore' || answers[g] === 'pain')
+  const startAfterCheckin = () => {
+    setCheckGroups(null)
+    // sore/pain: the menu regenerates without that body part; let them see it first.
+    if (anyHurt) { showToast('メニューを組み直しました。確かめてからはじめてみよう！'); return }
+    onStart(menu.exercises)
   }
 
-  const title = menu.restDay ? '休みの日' : `${GROUP_JA[menu.targetGroup]}の日`
+  const title = menu.restDay ? '休みの日' : (menu.title ?? `${GROUP_JA[menu.targetGroup]}の日`)
 
   return (
     <>
@@ -139,16 +150,24 @@ export default function Home({ profile, onStart, onOpenRecords, onOpenSettings }
         </div>
       </button>
 
-      <Sheet open={checkinOpen} title={`今日の${GROUP_JA[menu.targetGroup] ?? ''}の調子は？`} onClose={() => setCheckinOpen(false)}>
-        <div className="v2-status-list">
-          {STATUS.map(s => (
-            <button key={s.id} onClick={() => answerCheckin(s.id)}>
-              <span className={`v2-dot ${s.id}`} aria-hidden="true" />
-              <span><b>{s.label}</b><small>{s.desc}</small></span>
-            </button>
+      <Sheet open={!!checkGroups} title="今日の体の調子は？" onClose={() => setCheckGroups(null)}>
+        <div className="v2-cond-grid">
+          {(checkGroups ?? []).map(g => (
+            <div key={g} className="v2-cond-row">
+              <span className="v2-cond-name">{GROUP_JA[g]}</span>
+              <div className="v2-seg v2-seg-wide" role="radiogroup" aria-label={`${GROUP_JA[g]}の調子`}>
+                {STATUS.map(st => (
+                  <button key={st.id} role="radio" aria-checked={answers[g] === st.id} className={answers[g] === st.id ? 'on' : ''}
+                    onClick={() => answer(g, st.id)}>{st.label}</button>
+                ))}
+              </div>
+            </div>
           ))}
         </div>
         <p className="v2-fine" style={{ marginTop: 12 }}>筋肉痛や痛みがあるときは、その部位を外したメニューに変えます</p>
+        <button className="v2-primary" style={{ marginTop: 16 }} onClick={startAfterCheckin} disabled={!allAnswered}>
+          {anyHurt ? 'メニューを見直す' : 'はじめる'}
+        </button>
       </Sheet>
 
       <Sheet open={conditionOpen} title="今日の体の調子" onClose={() => setConditionOpen(false)}>

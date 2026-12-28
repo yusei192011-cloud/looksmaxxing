@@ -52,6 +52,19 @@ export function exerciseCountFor(minutes, planCount) {
   return Math.max(5, planCount)
 }
 
+// How the week is split (おまかせ / 全身 / 3分割 / 上半身・下半身 / 1日1部位). Kept on the phone.
+const SPLIT_KEY = storageKey('lmx_split')
+const SPLIT_IDS = ['auto', 'full', 'ppl', 'upper_lower', 'single']
+export function loadSplit() {
+  try {
+    const v = localStorage.getItem(SPLIT_KEY)
+    return SPLIT_IDS.includes(v) ? v : 'auto'
+  } catch { return 'auto' }
+}
+export function saveSplit(v) {
+  try { localStorage.setItem(SPLIT_KEY, v) } catch { /* ignore */ }
+}
+
 export const formatLoad = (ex) => `${ex.weight > 0 ? `${ex.weight}kg` : '自重'} × ${ex.reps}`
 
 // Until the self-shot videos exist, the play button opens a YouTube search.
