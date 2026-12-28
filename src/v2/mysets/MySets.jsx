@@ -6,8 +6,9 @@ import { getPlan, nextTarget } from '../../features/home/menuPlan'
 import { Icon } from '../icons'
 import Sheet from '../components/Sheet'
 import { Highlight, searchExercises } from '../components/exerciseSearch'
-import { weightStep } from '../session/sessionState'
-import { chooseSource, deleteMySet, newSetId, saveMySet, useMySets } from './mySetsStore'
+import { formatWeight } from '../components/Wheel'
+import DialSheet from '../components/DialSheet'
+import { chooseSource, newSetId, useDeleteMySet, useMySets, useSaveMySet } from './mySetsStore'
 
 const GROUP_JA = Object.fromEntries(GROUPS.map(g => [g.id, g.name.ja]))
 const PICK_GROUPS = ['chest', 'back', 'shoulder', 'arms', 'legs', 'abs']
@@ -55,7 +56,11 @@ function Editor({ initial, profile, onDone }) {
   const [items, setItems] = useState(initial.items)
   const [pickOpen, setPickOpen] = useState(false)
   const [confirmDelete, setConfirmDelete] = useState(false)
+  const [dialFor, setDialFor] = useState(null) // index of the exercise whose numbers are being set
   const plan = useMemo(() => getPlan(profile), [profile])
+  const saveSet = useSaveMySet()
+  const deleteSet = useDeleteMySet()
+  const failed = () => showToast('保存できませんでした。電波のいいところでもう一度試してみよう！')
 
   const update = (i, patch) => setItems(list => list.map((it, k) => (k === i ? { ...it, ...patch } : it)))
   const move = (i, d) => setItems(list => {
@@ -75,14 +80,15 @@ function Editor({ initial, profile, onDone }) {
 
   const trimmed = name.trim()
   const canSave = trimmed && items.length > 0
+  // The list updates at once (optimistic); a failed save rolls back and says so.
   const save = (use) => {
-    saveMySet({ id: initial.id, name: trimmed, items })
+    saveSet.mutateAsync({ id: initial.id, name: trimmed, items }).catch(failed)
     if (use) chooseSource(initial.id)
     showToast(use ? `「${trimmed}」を今日のメニューにしました` : '保存しました')
     onDone()
   }
   const del = () => {
-    deleteMySet(initial.id)
+    deleteSet.mutateAsync(initial.id).catch(failed)
     showToast('消しました')
     onDone()
   }
@@ -112,13 +118,14 @@ function Editor({ initial, profile, onDone }) {
               <button className="v2-fix-btn" onClick={() => remove(i)} aria-label={`${it.exercise}を外す`}>外す</button>
             </div>
           </div>
-          <div className="v2-myset-steppers">
-            <Mini label="重さ" value={it.weight > 0 ? it.weight : '自重'} unit={it.weight > 0 ? 'kg' : ''}
-              onMinus={() => update(i, { weight: Math.max(0, Math.round((it.weight - weightStep(it.weight - 0.01)) * 4) / 4) })}
-              onPlus={() => update(i, { weight: Math.round((it.weight + weightStep(it.weight)) * 4) / 4 })} />
-            <Mini label="回数" value={it.reps} unit="回" onMinus={() => update(i, { reps: Math.max(1, it.reps - 1) })} onPlus={() => update(i, { reps: Math.min(100, it.reps + 1) })} />
-            <Mini label="セット" value={it.sets} unit="セット" onMinus={() => update(i, { sets: Math.max(1, it.sets - 1) })} onPlus={() => update(i, { sets: Math.min(10, it.sets + 1) })} />
-          </div>
+          <button className="v2-load-btn" onClick={() => setDialFor(i)} aria-label={`${it.exercise}：${formatWeight(it.weight)}${it.weight > 0 ? 'kg' : ''}、${it.reps}回、${it.sets}セット。タップして変える`}>
+            <span>
+              <b>{formatWeight(it.weight)}</b>{it.weight > 0 && <small>kg</small>}
+              <b>{it.reps}</b><small>回</small>
+              <b>{it.sets}</b><small>セット</small>
+            </span>
+            <span>変える</span>
+          </button>
         </section>
       ))}
 
@@ -137,17 +144,8 @@ function Editor({ initial, profile, onDone }) {
           : <button className="v2-text-btn" onClick={() => setConfirmDelete(true)}>このマイセットを消す</button>)}
       </div>
 
+      <DialSheet item={dialFor === null ? null : items[dialFor]} onSave={(patch) => { update(dialFor, patch); setDialFor(null) }} onClose={() => setDialFor(null)} />
       <AddExerciseSheet open={pickOpen} records={records} taken={items.map(i => i.exercise)} onPick={add} onClose={() => setPickOpen(false)} />
-    </div>
-  )
-}
-
-function Mini({ label, value, unit, onMinus, onPlus }) {
-  return (
-    <div className="v2-mini-stepper v2-mini-sm" role="group" aria-label={label}>
-      <button aria-label={`${label}を減らす`} onClick={onMinus}>−</button>
-      <div aria-live="polite"><b>{value}</b><small>{unit}</small></div>
-      <button aria-label={`${label}を増やす`} onClick={onPlus}>＋</button>
     </div>
   )
 }

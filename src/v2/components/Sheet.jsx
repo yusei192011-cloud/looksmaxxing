@@ -51,7 +51,8 @@ export default function Sheet({ open, title, onClose, children, tall = false }) 
     const scrollerOf = (el) => el.closest('.v2-sheet-scroll') || sheet
     const onStart = (e) => {
       if (e.touches.length !== 1) return
-      if (e.target.closest('input[type="range"], textarea')) return
+      // dials and sliders keep their own drag
+      if (e.target.closest('.v2-wheel, input[type="range"], textarea')) return
       drag = { y: e.touches[0].clientY, t: Date.now(), dy: 0, scroller: scrollerOf(e.target), active: false }
     }
     const onMove = (e) => {

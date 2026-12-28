@@ -390,3 +390,24 @@ button.v2-card:active{transform:scale(.98)}
 .v2-mini-sm button{width:100%;height:36px;border-radius:14px;font-size:18px}
 .v2-fix-btn:disabled,.v2-ex-list button:disabled{opacity:.4}
 .v2-menu-source{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 0 8px}
+/* dial (Wheel.jsx): native momentum scroll + snap, rows tilt like a drum */
+.v2-wheels{display:flex;gap:4px;background:var(--bg);border-radius:22px;padding:10px 6px}
+.v2-wheel-wrap{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px}
+.v2-wheel-label{font-size:13px;font-weight:600;color:var(--ink-2)}
+.v2-wheel-box{position:relative;width:100%;perspective:500px}
+.v2-wheel-band{position:absolute;left:2px;right:2px;border-radius:14px;background:var(--card);box-shadow:0 1px 4px rgba(28,25,21,.08)}
+.v2-wheel{position:relative;height:100%;overflow-y:scroll;scroll-snap-type:y mandatory;scrollbar-width:none;overscroll-behavior:contain;outline:none;
+  -webkit-mask-image:linear-gradient(to bottom,transparent,#000 28%,#000 72%,transparent);mask-image:linear-gradient(to bottom,transparent,#000 28%,#000 72%,transparent)}
+.v2-wheel::-webkit-scrollbar{display:none}
+.v2-wheel:focus-visible{box-shadow:inset 0 0 0 2px var(--ink);border-radius:14px}
+.v2-wheel-row{scroll-snap-align:center;display:flex;align-items:center;justify-content:center;gap:1px;font-size:19px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--ink);cursor:pointer;-webkit-user-select:none;user-select:none;transition:font-size .12s}
+.v2-wheel-row.on{font-size:22px;font-weight:700}
+.v2-wheel-row small{font-size:12px;font-weight:600;color:var(--ink-2);margin-left:2px}
+/* マイセット: one tappable line of numbers instead of three steppers */
+.v2-load-btn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--bg);border:none;border-radius:18px;padding:12px 16px;transition:transform .18s var(--ease-press)}
+.v2-load-btn:active{transform:scale(.97)}
+.v2-load-btn b{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+.v2-load-btn small{font-size:13px;font-weight:600;color:var(--ink-2);margin:0 4px 0 1px}
+.v2-load-btn span:last-child{font-size:13px;font-weight:600;color:var(--ink-2)}
+.v2-mini-value{border:none!important;background:none!important;width:auto!important;height:auto!important;padding:4px 8px;border-radius:12px;display:flex;align-items:baseline;gap:1px}
+.v2-mini-value:active{background:var(--card)!important}

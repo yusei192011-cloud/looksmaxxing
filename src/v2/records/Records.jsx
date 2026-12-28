@@ -5,7 +5,7 @@ import { toLocalDateStr } from '../../lib/formatDate'
 import { Icon } from '../icons'
 import Plate from '../components/Plate'
 import Sheet from '../components/Sheet'
-import Stepper from '../components/Stepper'
+import Wheel, { formatWeight, repOptions, setOptions, weightOptions } from '../components/Wheel'
 import CountUp from '../components/CountUp'
 import { WEEKDAYS, byDay, dayLabel, groupsOf, monthGrid, monthStats } from './recordsData'
 
@@ -135,10 +135,13 @@ function EditSheet({ record, onClose }) {
     if (record) setDraft({ id: record.id, exercise: record.exercise, weight: record.weight, reps: record.reps, sets: record.sets })
     setConfirmDelete(false)
   }
+  // Dial choices are fixed per opening (an off-list value like 17.5 kg is slotted in).
+  const opts = useMemo(() => (draft ? {
+    weight: weightOptions(draft.weight), reps: repOptions(draft.reps), sets: setOptions(draft.sets),
+  } : null), [opened]) // eslint-disable-line react-hooks/exhaustive-deps
   // The draft outlives `record` so the sheet still shows its content while sliding away.
   if (!draft) return null
 
-  const step = draft.weight < 20 ? 1 : 2.5
   const set = (field, v) => setDraft(d => ({ ...d, [field]: v }))
   const save = async () => {
     try {
@@ -161,14 +164,11 @@ function EditSheet({ record, onClose }) {
 
   return (
     <Sheet open={!!record} title={draft.exercise} onClose={onClose}>
-      <div className="v2-field-label" style={{ marginTop: 0 }}>重さ</div>
-      <Stepper label="重さ" value={draft.weight} unit={draft.weight > 0 ? 'kg' : ''} format={v => (v > 0 ? v : '自重')}
-        onMinus={() => set('weight', Math.max(0, Math.round((draft.weight - step) * 4) / 4))}
-        onPlus={() => set('weight', Math.round((draft.weight + step) * 4) / 4)} />
-      <div className="v2-field-label">回数</div>
-      <Stepper label="回数" value={draft.reps} unit="回" onMinus={() => set('reps', Math.max(1, draft.reps - 1))} onPlus={() => set('reps', Math.min(100, draft.reps + 1))} />
-      <div className="v2-field-label">セット数</div>
-      <Stepper label="セット数" value={draft.sets} unit="セット" onMinus={() => set('sets', Math.max(1, draft.sets - 1))} onPlus={() => set('sets', Math.min(20, draft.sets + 1))} />
+      <div className="v2-wheels">
+        <Wheel label="重さ" options={opts.weight} value={draft.weight} format={formatWeight} unit="kg" onChange={v => set('weight', v)} />
+        <Wheel label="回数" options={opts.reps} value={draft.reps} unit="回" onChange={v => set('reps', v)} />
+        <Wheel label="セット" options={opts.sets} value={draft.sets} unit="セット" onChange={v => set('sets', v)} />
+      </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10, alignItems: 'center', marginTop: 20 }}>
         <button className="v2-primary" onClick={save} disabled={update.isPending}>{update.isPending ? '保存中…' : '保存する'}</button>
         {confirmDelete ? (

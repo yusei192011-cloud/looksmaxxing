@@ -12,6 +12,7 @@ const PERSISTED = [
   queryKeys.workoutRecords,
   queryKeys.bodyWeightRecords,
   queryKeys.conditionCheckins,
+  queryKeys.mySets,
 ]
 
 export function readCachedUserId() {

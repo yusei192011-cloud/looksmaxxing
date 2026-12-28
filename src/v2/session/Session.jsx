@@ -3,6 +3,7 @@ import { useToast } from '../../components/Toast'
 import { slugForExercise } from '../../features/workout/exerciseIcons'
 import { Icon, PlayIcon } from '../icons'
 import Sheet from '../components/Sheet'
+import DialSheet from '../components/DialSheet'
 import { formVideoUrl } from '../home/homeData'
 import { coachLine } from './coachLines'
 import { formatSet, nextPending, setsGuide, weightStep } from './sessionState'
@@ -19,6 +20,7 @@ export default function Session({ session, dispatch }) {
   const [closeOpen, setCloseOpen] = useState(false)
   const [listOpen, setListOpen] = useState(false)
   const [busy, setBusy] = useState(false)
+  const [dialItem, setDialItem] = useState(null) // snapshot of weight/reps when the dials open
   const item = session.queue[session.index]
   const sets = session.done[session.index]
   const timer = useRestTimer(defaultRest(item))
@@ -78,6 +80,12 @@ export default function Session({ session, dispatch }) {
   if (session.finished) return <Finished session={session} onHome={() => dispatch({ type: 'RESET' })} />
 
   const step = weightStep(item.weight)
+  const openDial = () => setDialItem({ exercise: item.exercise, weight: session.weight, reps: session.reps, sets: 1 })
+  const applyDial = ({ weight, reps }) => {
+    dispatch({ type: 'ADJUST', field: 'weight', delta: weight - session.weight })
+    dispatch({ type: 'ADJUST', field: 'reps', delta: reps - session.reps })
+    setDialItem(null)
+  }
   const nextLabel = pending === -1 ? '終わる' : sets.length ? '次の種目へ' : 'あとに回す'
 
   return (
@@ -108,10 +116,10 @@ export default function Session({ session, dispatch }) {
           </div>
         )}
         <div className="v2-session-steppers">
-          <MiniStepper label="重さ" value={session.weight === 0 ? '自重' : session.weight} unit={session.weight > 0 ? 'kg' : ''}
+          <MiniStepper label="重さ" value={session.weight === 0 ? '自重' : session.weight} unit={session.weight > 0 ? 'kg' : ''} onTap={openDial}
             onMinus={() => dispatch({ type: 'ADJUST', field: 'weight', delta: -step })}
             onPlus={() => dispatch({ type: 'ADJUST', field: 'weight', delta: step })} />
-          <MiniStepper label="回数" value={session.reps} unit="回"
+          <MiniStepper label="回数" value={session.reps} unit="回" onTap={openDial}
             onMinus={() => dispatch({ type: 'ADJUST', field: 'reps', delta: -1 })}
             onPlus={() => dispatch({ type: 'ADJUST', field: 'reps', delta: 1 })} />
         </div>
@@ -147,6 +155,7 @@ export default function Session({ session, dispatch }) {
         )}
       </section>
 
+      <DialSheet item={dialItem} fields={['weight', 'reps']} onSave={applyDial} onClose={() => setDialItem(null)} />
       <div className="v2-session-bottom">
         <button className={pending === -1 && sets.length ? 'v2-primary' : 'v2-outline'} onClick={next} disabled={busy}>{busy ? '保存中…' : nextLabel}</button>
       </div>
@@ -185,11 +194,12 @@ export default function Session({ session, dispatch }) {
   )
 }
 
-function MiniStepper({ label, value, unit, onMinus, onPlus }) {
+// − value ＋ for one step; tapping the number opens the dials for a big change.
+function MiniStepper({ label, value, unit, onMinus, onPlus, onTap }) {
   return (
     <div className="v2-mini-stepper" role="group" aria-label={label}>
       <button aria-label={`${label}を減らす`} onClick={onMinus}>−</button>
-      <div aria-live="polite"><b>{value}</b><small>{unit}</small></div>
+      <button className="v2-mini-value" onClick={onTap} aria-label={`${label} ${value}${unit}。タップしてダイヤルで選ぶ`}><b>{value}</b><small>{unit}</small></button>
       <button aria-label={`${label}を増やす`} onClick={onPlus}>＋</button>
     </div>
   )

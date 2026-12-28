@@ -7,4 +7,5 @@ export const queryKeys = {
   bodyWeightRecords: ['bodyWeightRecords'],
   userProfile: ['userProfile'],
   conditionCheckins: ['conditionCheckins'],
+  mySets: ['mySets'],
 }
