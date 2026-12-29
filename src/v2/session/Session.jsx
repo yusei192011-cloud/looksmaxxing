@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useToast } from '../../components/Toast'
 import { slugForExercise } from '../../features/workout/exerciseIcons'
 import { Icon, PlayIcon } from '../icons'
@@ -30,13 +30,12 @@ export default function Session({ session, dispatch }) {
   // target, so a stray flick can't change today's numbers.
   const [actualFor, setActualFor] = useState(null)
 
-  // New exercise → its own default rest, timer stopped. After moving on
-  // automatically (all sets done), the rest before the next exercise starts.
-  const restOnArrive = useRef(false)
-  useEffect(() => {
-    timer.reset(defaultRest(item))
-    if (restOnArrive.current) { restOnArrive.current = false; timer.start(defaultRest(item)) }
-  }, [session.index]) // eslint-disable-line react-hooks/exhaustive-deps
+  // After the planned sets: a 「おわり」 screen with the rest running and the
+  // next exercise shown, until the user taps on. Nothing switches by itself.
+  const [between, setBetween] = useState(false)
+
+  // New exercise → its own default rest, timer stopped.
+  useEffect(() => { timer.reset(defaultRest(item)) }, [session.index]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const saveCurrent = async () => {
     if (unsaved <= 0) return true
@@ -68,9 +67,9 @@ export default function Session({ session, dispatch }) {
         return
       }
       setBusy(false)
-      showToast(`${item.exercise}おわり！休憩してから次の種目へいこう！`)
-      restOnArrive.current = true
-      dispatch({ type: 'NEXT' })
+      setBetween(true)
+      timer.start(defaultRest(item))
+      window.scrollTo(0, 0)
       return
     }
     if (loadAutoStart()) timer.start()
@@ -107,6 +106,15 @@ export default function Session({ session, dispatch }) {
   if (session.finished) return <Finished session={session} onHome={() => dispatch({ type: 'RESET' })} />
 
   const nextLabel = pending === -1 ? '終わる' : sets.length ? '次の種目へ' : 'あとに回す'
+
+  if (between && pending !== -1) {
+    const up = session.queue[pending]
+    return (
+      <Between item={item} sets={sets} next={up} timer={timer}
+        onNext={() => { setBetween(false); dispatch({ type: 'NEXT' }) }}
+        onMore={() => { setBetween(false); timer.stop() }} />
+    )
+  }
 
   return (
     <div className="v2-session v2-rise-in">
@@ -260,4 +268,56 @@ function CoachReply({ text }) {
   return typing
     ? <p className="v2-coach-bubble v2-coach-typing" aria-hidden="true"><span /><span /><span /></p>
     : <p className="v2-coach-bubble v2-pop" aria-live="polite">{text}</p>
+}
+
+// 種目と種目の間：終わった種目のまとめ・休憩・次の種目を1画面で見せる。
+function Between({ item, sets, next, timer, onNext, onMore }) {
+  return (
+    <div className="v2-session v2-between v2-rise-in">
+      <div className="v2-between-done v2-enter">
+        <div className="v2-between-check" aria-hidden="true">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+        </div>
+        <h1 className="v2-between-title">{item.exercise}<br />おわり！</h1>
+        <div className="v2-chips" style={{ justifyContent: 'center' }}>
+          {sets.map((s, i) => <span key={i} className="v2-chip">{formatSet(s)}</span>)}
+        </div>
+      </div>
+
+      <div className="v2-coach" style={{ margin: '18px 16px 0' }}>
+        <div className="v2-coach-avatar" aria-hidden="true">コ</div>
+        <div className="v2-coach-thread">
+          <CoachReply text="おつかれさま！休憩して、息が整ったら次の種目へいこう！" />
+        </div>
+      </div>
+
+      <section className="v2-card v2-rest-card" aria-label="休憩タイマー">
+        <div className="v2-card-title">休憩</div>
+        {timer.finished ? (
+          <div className="v2-clock-over" role="timer" aria-live="assertive">
+            <span>休憩おわり！準備できたら次へ</span>
+            <b>+{formatClock(timer.overtime)}</b>
+          </div>
+        ) : (
+          <div className={`v2-clock${timer.running ? ' running' : ''}`} role="timer">{formatClock(timer.remaining)}</div>
+        )}
+        {timer.running && (
+          <div className="v2-rest-actions">
+            <button className="v2-outline" onClick={() => timer.extend(30)}>＋30秒</button>
+          </div>
+        )}
+      </section>
+
+      <section className="v2-card v2-between-next" aria-label="次の種目">
+        <span className="v2-sub">次は</span>
+        <b className="v2-between-next-name">{next.exercise}</b>
+        <span className="v2-between-next-load">{formatWeight(next.weight)}{next.weight > 0 ? 'kg' : ''} × {next.reps}回</span>
+      </section>
+
+      <div className="v2-session-bottom" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>
+        <button className="v2-primary" onClick={onNext}>次の種目へ</button>
+        <button className="v2-text-btn" style={{ padding: '10px 8px', fontSize: 14 }} onClick={onMore}>この種目をもう1セット</button>
+      </div>
+    </div>
+  )
 }

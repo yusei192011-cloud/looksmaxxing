@@ -436,3 +436,9 @@ button.v2-card:active{transform:scale(.98)}
 .v2-target-nums small{font-size:15px;font-weight:600;color:var(--ink-2);margin-left:2px}
 .v2-target-nums i{font-style:normal;font-size:22px;color:var(--ink-3);margin:0 10px}
 .v2-actual-btn{display:block;margin:6px auto 0;padding:10px 8px;font-size:14px}
+.v2-between-done{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:28px 16px 0}
+.v2-between-check{width:60px;height:60px;border-radius:30px;background:var(--ink);color:#FFFCF7;display:flex;align-items:center;justify-content:center;animation:v2-pop .5s var(--ease-out) backwards}
+.v2-between-title{font-size:24px;font-weight:700;line-height:1.35;margin:4px 0 2px}
+.v2-between-next{display:flex;flex-direction:column;gap:2px}
+.v2-between-next-name{font-size:18px;font-weight:700}
+.v2-between-next-load{font-size:15px;font-weight:600;color:var(--ink-2);font-variant-numeric:tabular-nums}
