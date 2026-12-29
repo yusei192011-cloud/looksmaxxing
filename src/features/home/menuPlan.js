@@ -186,14 +186,25 @@ export function nextTarget({ exercise, group, records, plan, now = Date.now() })
     }
   }
 
-  if (best.reps >= plan.upReps && totalSets >= plan.minSets) {
-    return { weight: roundWeight(best.weight + increment(slug, best.weight, plan.beginner)), reps: plan.repLow, sets: plan.sets, reason: 'up' }
+  // A step of more than ~10% of the current weight (根拠.md theme 4: e.g. a
+  // 4kg dumbbell to 5kg is +25%) drops the reps so far that the next session
+  // reads as "too heavy" and bounces back. For those, climb further on reps
+  // first: 3 more reps at the top of the range before the weight goes up.
+  const step = increment(slug, best.weight, plan.beginner)
+  const bigStep = step / best.weight > 0.1
+  const repTop = bigStep ? plan.repHigh + 3 : plan.repHigh
+  const upAt = bigStep ? plan.upReps + 3 : plan.upReps
+  if (best.reps >= upAt && totalSets >= plan.minSets) {
+    const weight = roundWeight(best.weight + step)
+    const nextBig = increment(slug, weight, plan.beginner) / weight > 0.1
+    return { weight, reps: plan.repLow, sets: plan.sets, reason: 'up', ...(nextBig && { repTop: plan.repHigh + 3 }) }
   }
   return {
     weight: best.weight,
-    reps: Math.min(plan.repHigh, best.reps + 1),
+    reps: Math.min(repTop, best.reps + 1),
     sets: plan.sets,
     reason: 'hold',
+    ...(bigStep && { repTop }),
   }
 }
 
@@ -201,5 +212,5 @@ export function nextTarget({ exercise, group, records, plan, now = Date.now() })
 // success. Bodyweight moves have no fixed range, so use a band around the target.
 export function repRange(target, plan) {
   if (target.weight === 0) return { repLow: Math.max(1, target.reps - 2), repHigh: target.reps + 2 }
-  return { repLow: Math.min(plan.repLow, target.reps), repHigh: Math.max(plan.repHigh, target.reps) }
+  return { repLow: Math.min(plan.repLow, target.reps), repHigh: Math.max(target.repTop ?? plan.repHigh, target.reps) }
 }
