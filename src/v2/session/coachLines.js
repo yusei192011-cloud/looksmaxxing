@@ -19,3 +19,23 @@ export function coachLine(item) {
     .replaceAll('{r}', String(item.reps))
     .replaceAll('{low}', String(item.repLow))
 }
+
+// 2つ目の吹き出し（いつも出す）。テーマ3（根拠.md）：本人には「感じる」ではなく
+// 「数える」だけを頼み、重さはアプリが記録から合わせる。セットを記録するたびに、
+// その回数に反応して言葉が変わる。
+export function coachFollowUp(item, sets) {
+  const high = item.reason === 'custom' ? item.reps : item.repHigh
+  const low = item.reason === 'custom' ? item.reps : item.repLow
+  const last = sets[sets.length - 1]
+  if (!last) return `まだできそうなら${high}回まで続けて、できた回数をそのまま記録してみよう！次の重さは、記録を見てこっちで決めます`
+  const total = item.sets || 3
+  const remaining = total - sets.length
+  let line
+  if (last.reps > high) line = `${last.reps}回！まだ余裕がありそうですね。次回は重さを上げてみよう！`
+  else if (last.reps === high) line = `${last.reps}回できました！最後がきつかったなら、ちょうどいい重さです`
+  else if (last.reps >= low) line = `${last.reps}回、ナイスです！最後の1〜2回がきつかったなら、効いています`
+  else line = `${last.reps}回、おつかれさまです！届かなくても大丈夫。重さは次回こっちで調整します`
+  if (remaining === 1) return `${line}。ラスト1セット、いってみよう！`
+  if (remaining <= 0) return `${line}。この種目はここまで！`
+  return line
+}

@@ -5,7 +5,7 @@ import { Icon, PlayIcon } from '../icons'
 import Sheet from '../components/Sheet'
 import Wheel, { formatWeight, repOptions, weightOptions } from '../components/Wheel'
 import { formVideoUrl } from '../home/homeData'
-import { coachLine } from './coachLines'
+import { coachFollowUp, coachLine } from './coachLines'
 import { formatSet, nextPending, setsGuide } from './sessionState'
 import { useSaveSets } from './useSaveSets'
 import { REST_OPTIONS, formatClock, loadAutoStart, useRestTimer } from './useRestTimer'
@@ -98,7 +98,10 @@ export default function Session({ session, dispatch }) {
 
       <div className="v2-coach v2-push-in" style={{ animationDelay: '.08s' }} key={`c${session.index}`}>
         <div className="v2-coach-avatar" aria-hidden="true">コ</div>
-        <p className="v2-coach-bubble">{coachLine(item)}</p>
+        <div className="v2-coach-thread">
+          <p className="v2-coach-bubble">{coachLine(item)}</p>
+          <CoachReply key={`${session.index}-${sets.length}`} text={coachFollowUp(item, sets)} />
+        </div>
       </div>
 
       <section className="v2-card v2-session-card" aria-label="セットの記録">
@@ -213,4 +216,16 @@ function Finished({ session, onHome }) {
       </div>
     </div>
   )
+}
+
+// コーチの2つ目の吹き出し：「…」と入力中が出てから届く、チャットのような見せ方。
+function CoachReply({ text }) {
+  const [typing, setTyping] = useState(true)
+  useEffect(() => {
+    const t = setTimeout(() => setTyping(false), 750)
+    return () => clearTimeout(t)
+  }, [])
+  return typing
+    ? <p className="v2-coach-bubble v2-coach-typing" aria-hidden="true"><span /><span /><span /></p>
+    : <p className="v2-coach-bubble v2-pop" aria-live="polite">{text}</p>
 }
