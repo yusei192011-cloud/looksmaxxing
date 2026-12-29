@@ -46,8 +46,8 @@ export default function Home({ profile, onStart, onOpenRecords, onOpenSettings, 
     [checkins, today],
   )
   const checkinsToday = useMemo(() => checkins.filter(c => c.date === today), [checkins, today])
+  const plan = useMemo(() => getPlan(profile, records), [profile, records])
   const menu = useMemo(() => {
-    const plan = getPlan(profile)
     return generateDailyMenu({
       records, frequency: profile.frequency, lang: 'ja', checkinsToday, profile,
       exerciseCount: exerciseCountFor(minutes, plan.exercises), split,
@@ -55,8 +55,8 @@ export default function Home({ profile, onStart, onOpenRecords, onOpenSettings, 
   }, [records, profile, checkinsToday, minutes, split])
   const ahead = useMemo(() => (aheadOpen ? planAhead({
     records, frequency: profile.frequency, lang: 'ja', profile, split,
-    exerciseCount: exerciseCountFor(minutes, getPlan(profile).exercises),
-  }) : null), [aheadOpen, records, profile, split, minutes])
+    exerciseCount: exerciseCountFor(minutes, plan.exercises),
+  }) : null), [aheadOpen, records, profile, split, minutes, plan])
   // Today's session is done: the list starts from the one after it.
   const aheadList = ahead && trainedTodayOf(records, today) ? [...ahead.slice(1), ahead[0]] : ahead
   const week = useMemo(() => buildWeek(records, now), [records]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -164,6 +164,9 @@ export default function Home({ profile, onStart, onOpenRecords, onOpenSettings, 
                 </li>
               ))}
             </ul>
+            {!mySet && plan.justSteppedUp && (
+              <p className="v2-sub v2-step-up">続けてきた成果が出てきたので、今週から1種目{plan.sets}セットに増やしています。少しずつ量を増やすと、伸びが止まりにくくなります</p>
+            )}
             <button className="v2-primary v2-start" style={{ marginTop: 10 }} onClick={start} aria-label={trainedToday ? "もう一回はじめる" : "はじめる"}>
               {trainedToday ? 'START AGAIN' : 'START'}
             </button>

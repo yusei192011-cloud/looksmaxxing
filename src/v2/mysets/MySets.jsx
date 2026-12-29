@@ -57,7 +57,7 @@ function Editor({ initial, profile, onDone }) {
   const [pickOpen, setPickOpen] = useState(false)
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [dialFor, setDialFor] = useState(null) // index of the exercise whose numbers are being set
-  const plan = useMemo(() => getPlan(profile), [profile])
+  const plan = useMemo(() => getPlan(profile, records), [profile, records])
   const saveSet = useSaveMySet()
   const deleteSet = useDeleteMySet()
   const failed = () => showToast('保存できませんでした。電波のいいところでもう一度試してみよう！')

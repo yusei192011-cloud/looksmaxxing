@@ -45,11 +45,46 @@ const HARD_FOR_BEGINNERS = new Set(['pull-up', 'dip', 'bulgarian-split-squat', '
 
 const DAY_MS = 86400000
 
-export function getPlan(profile) {
+// Weekly volume should grow as someone keeps going (根拠.md theme 2): a
+// beginner grows on ~4 sets a week per muscle, but later needs ~10. So once
+// someone has trained in 8 of the last 12 weeks (about two months), each
+// exercise gets one more set, up to 4. Counting a recent window rather than
+// "since the first record" puts a returner after a long break back on the
+// lighter volume.
+const STEP_UP_WINDOW_WEEKS = 12
+const STEP_UP_ACTIVE_WEEKS = 8
+const MAX_SETS = 4
+
+function weekIndex(t) {
+  const d = new Date(t)
+  d.setHours(0, 0, 0, 0)
+  d.setDate(d.getDate() - ((d.getDay() + 6) % 7)) // back to Monday
+  return Math.round(d.getTime() / (7 * DAY_MS))
+}
+
+export function activeWeeks(records, now = Date.now()) {
+  const current = weekIndex(now)
+  const weeks = new Set()
+  for (const r of records || []) {
+    const t = new Date(r.date).getTime()
+    if (t > now) continue
+    const w = weekIndex(t)
+    if (current - w < STEP_UP_WINDOW_WEEKS) weeks.add(w)
+  }
+  return weeks.size
+}
+
+function steppedUp(records, now) {
+  return activeWeeks(records, now) >= STEP_UP_ACTIVE_WEEKS
+}
+
+export function getPlan(profile, records = null, now = Date.now()) {
   const exp = EXPERIENCE[profile?.experience] || EXPERIENCE.beginner
   const goal = GOAL[profile?.goal] || GOAL.bulk
   const beginner = profile?.experience === 'complete_beginner' || profile?.experience === 'beginner'
-  const sets = profile?.goal === 'health' ? Math.min(exp.sets, 3) : exp.sets
+  const stepUp = !!records && exp.sets < MAX_SETS && steppedUp(records, now)
+  const baseSets = stepUp ? exp.sets + 1 : exp.sets
+  const sets = profile?.goal === 'health' ? Math.min(baseSets, 3) : baseSets
   const bodyScale = profile?.weight_kg ? Math.min(1.3, Math.max(0.75, profile.weight_kg / 70)) : 1
   return {
     exercises: exp.exercises,
@@ -63,6 +98,10 @@ export function getPlan(profile) {
     upReps: beginner ? goal.repHigh - 1 : goal.repHigh,
     minSets: beginner ? Math.max(2, sets - 1) : sets,
     beginner,
+    // True only in the first week after the extra set kicks in, so Home can
+    // say why the menu got longer.
+    justSteppedUp: sets > Math.min(exp.sets, profile?.goal === 'health' ? 3 : exp.sets)
+      && !steppedUp(records, now - 7 * DAY_MS),
   }
 }
 

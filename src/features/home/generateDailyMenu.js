@@ -18,7 +18,7 @@ function exerciseNamesForGroup(group, records, lang) {
 // split (optional): 'auto' | 'full' | 'ppl' | 'upper_lower' | 'single'. Without it the
 // old one-body-part-a-day behaviour is kept (the old UI still calls this).
 export function generateDailyMenu({ records, frequency, lang, rotation = 0, checkinsToday = [], profile = null, exerciseCount = null, split = null }) {
-  const plan = getPlan(profile)
+  const plan = getPlan(profile, records)
   const kind = split ? resolveSplit(split, frequency) : 'single'
   if (kind !== 'single') return splitMenu({ kind, records, frequency, lang, checkinsToday, plan, exerciseCount })
 
@@ -117,7 +117,7 @@ function splitMenu({ kind, records, frequency, lang, checkinsToday, plan, exerci
 export function planAhead({ records, frequency, lang, profile = null, exerciseCount = null, split = null }) {
   const kind = resolveSplit(split, frequency)
   if (kind === 'single') return null
-  const plan = getPlan(profile)
+  const plan = getPlan(profile, records)
   const cycle = CYCLES[kind]
   const start = nextDayType(cycle, records)
   const count = exerciseCount ?? plan.exercises

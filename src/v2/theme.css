@@ -418,3 +418,4 @@ button.v2-card:active{transform:scale(.98)}
 .v2-start{font-family:"DM Sans",sans-serif;font-weight:700;letter-spacing:.22em;font-size:17px;display:flex;align-items:center;justify-content:center;gap:10px}
 .v2-start::after{content:"→";letter-spacing:0;font-size:18px;transition:transform .25s var(--ease-out)}
 .v2-start:active::after{transform:translateX(4px)}
+.v2-step-up{margin:10px 2px 0;font-size:13px;line-height:1.6}
