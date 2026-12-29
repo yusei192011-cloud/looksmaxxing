@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useToast } from '../../components/Toast'
 import { slugForExercise } from '../../features/workout/exerciseIcons'
 import { Icon, PlayIcon } from '../icons'
@@ -30,8 +30,13 @@ export default function Session({ session, dispatch }) {
   // target, so a stray flick can't change today's numbers.
   const [actualFor, setActualFor] = useState(null)
 
-  // New exercise → its own default rest, timer stopped.
-  useEffect(() => { timer.reset(defaultRest(item)) }, [session.index]) // eslint-disable-line react-hooks/exhaustive-deps
+  // New exercise → its own default rest, timer stopped. After moving on
+  // automatically (all sets done), the rest before the next exercise starts.
+  const restOnArrive = useRef(false)
+  useEffect(() => {
+    timer.reset(defaultRest(item))
+    if (restOnArrive.current) { restOnArrive.current = false; timer.start(defaultRest(item)) }
+  }, [session.index]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const saveCurrent = async () => {
     if (unsaved <= 0) return true
@@ -46,9 +51,28 @@ export default function Session({ session, dispatch }) {
     }
   }
 
-  const logSet = (actual) => {
+  const logSet = async (actual) => {
     dispatch({ type: 'LOG_SET', ...actual })
     if (navigator.vibrate) navigator.vibrate(15)
+    const all = [...sets, { weight: actual?.weight ?? session.weight, reps: actual?.reps ?? session.reps }]
+    // The last of today's sets: save, then go on to the next exercise with the rest running.
+    if (all.length === (item.sets || 3) && pending !== -1) {
+      setBusy(true)
+      try {
+        const { queued } = await saveSets(item, all.slice(session.savedCount[session.index]))
+        dispatch({ type: 'MARK_SAVED', index: session.index, count: all.length })
+        if (queued) showToast('電波がないので、つながったら送ります')
+      } catch {
+        setBusy(false)
+        showToast('保存できませんでした。「次の種目へ」をもう一度押してみよう！')
+        return
+      }
+      setBusy(false)
+      showToast(`${item.exercise}おわり！休憩してから次の種目へいこう！`)
+      restOnArrive.current = true
+      dispatch({ type: 'NEXT' })
+      return
+    }
     if (loadAutoStart()) timer.start()
   }
 
@@ -122,7 +146,7 @@ export default function Session({ session, dispatch }) {
             <b>{session.reps}</b><small>回</small>
           </span>
         </div>
-        <button className="v2-primary" onClick={() => logSet()}>この通りできた</button>
+        <button className="v2-primary" onClick={() => logSet()} disabled={busy}>この通りできた</button>
         <button className="v2-text-btn v2-actual-btn" onClick={() => setActualFor({ exercise: item.exercise, weight: session.weight, reps: session.reps })}>ちがう数字で記録</button>
       </section>
 

@@ -8,7 +8,11 @@ export function sessionReducer(state, action) {
   switch (action.type) {
     case 'START': {
       const queue = action.queue
-      return { queue, index: 0, weight: queue[0].weight, reps: queue[0].reps, done: queue.map(() => []), savedCount: queue.map(() => 0), startedAt: Date.now(), finished: false }
+      // item.doneToday: sets already saved earlier today (START AGAIN).
+      const done = queue.map(q => q.doneToday || [])
+      const first = Math.max(0, done.findIndex(d => d.length === 0))
+      const state = { queue, index: first, weight: 0, reps: 0, done, savedCount: done.map(d => d.length), startedAt: Date.now(), finished: false }
+      return goTo(state, first)
     }
     case 'ADJUST': {
       if (action.field === 'weight') return { ...state, weight: Math.max(0, Math.round((state.weight + action.delta) * 4) / 4) }

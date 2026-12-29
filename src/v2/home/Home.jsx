@@ -67,12 +67,15 @@ export default function Home({ profile, onStart, onOpenRecords, onOpenSettings, 
 
   // マイセット: the user's own menu replaces おまかせ (it isn't changed by the check-in).
   const queue = mySet ? setToQueue(mySet) : menu.exercises
+  // START AGAIN on the same day: exercises already logged today come in as
+  // done, so the session doesn't offer them as これから.
+  const begin = (q) => onStart(q.map(item => ({ ...item, doneToday: doneTodayOf(records, today, item.exercise) })))
   const start = () => {
-    if (mySet) { onStart(queue); return }
+    if (mySet) { begin(queue); return }
     if (!menu.exercises.length) return
     const missing = menu.groups.filter(g => !statusByGroup[g])
     if (missing.length) { setAnswers({}); setCheckGroups(missing); return }
-    onStart(menu.exercises)
+    begin(menu.exercises)
   }
   const answer = (group, status) => {
     setAnswers(a => ({ ...a, [group]: status }))
@@ -84,7 +87,7 @@ export default function Home({ profile, onStart, onOpenRecords, onOpenSettings, 
     setCheckGroups(null)
     // sore/pain: the menu regenerates without that body part; let them see it first.
     if (anyHurt) { showToast('メニューを組み直しました。確かめてからはじめてみよう！'); return }
-    onStart(menu.exercises)
+    begin(menu.exercises)
   }
 
   const title = mySet ? mySet.name : menu.restDay ? '休みの日' : (menu.title ?? `${GROUP_JA[menu.targetGroup]}の日`)
@@ -261,6 +264,13 @@ export default function Home({ profile, onStart, onOpenRecords, onOpenSettings, 
       </Sheet>
     </>
   )
+}
+
+function doneTodayOf(records, today, exercise) {
+  return records
+    .filter(r => r.exercise === exercise && toLocalDateStr(new Date(r.date)) === today)
+    .reverse() // records are newest-first
+    .flatMap(r => Array.from({ length: r.sets || 1 }, () => ({ weight: r.weight, reps: r.reps })))
 }
 
 function trainedTodayOf(records, today) {
