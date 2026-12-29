@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useToast } from '../../components/Toast'
 import { slugForExercise } from '../../features/workout/exerciseIcons'
 import { Icon, PlayIcon } from '../icons'
 import Sheet from '../components/Sheet'
-import Wheel, { formatWeight, repOptions, weightOptions } from '../components/Wheel'
+import DialSheet from '../components/DialSheet'
+import { formatWeight } from '../components/Wheel'
 import { formVideoUrl } from '../home/homeData'
 import { coachFollowUp, coachLine } from './coachLines'
 import { formatSet, nextPending, setsGuide } from './sessionState'
@@ -25,9 +26,9 @@ export default function Session({ session, dispatch }) {
   const timer = useRestTimer(defaultRest(item))
   const unsaved = sets.length - session.savedCount[session.index]
   const pending = nextPending(session)
-  // Dial choices, fixed per exercise (today's target weight is always on the list).
-  const wOpts = useMemo(() => weightOptions(session.weight), [session.index]) // eslint-disable-line react-hooks/exhaustive-deps
-  const rOpts = useMemo(() => repOptions(session.reps), [session.index]) // eslint-disable-line react-hooks/exhaustive-deps
+  // 「ちがう数字で記録」: the dials open only when the set differed from the
+  // target, so a stray flick can't change today's numbers.
+  const [actualFor, setActualFor] = useState(null)
 
   // New exercise → its own default rest, timer stopped.
   useEffect(() => { timer.reset(defaultRest(item)) }, [session.index]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -45,8 +46,8 @@ export default function Session({ session, dispatch }) {
     }
   }
 
-  const logSet = () => {
-    dispatch({ type: 'LOG_SET' })
+  const logSet = (actual) => {
+    dispatch({ type: 'LOG_SET', ...actual })
     if (navigator.vibrate) navigator.vibrate(15)
     if (loadAutoStart()) timer.start()
   }
@@ -113,13 +114,16 @@ export default function Session({ session, dispatch }) {
             )}
           </div>
         )}
-        <div className="v2-wheels v2-wheels-inline" key={session.index}>
-          <Wheel label="重さ" rows={3} options={wOpts} value={session.weight} format={formatWeight} unit="kg"
-            onChange={v => dispatch({ type: 'ADJUST', field: 'weight', delta: v - session.weight })} />
-          <Wheel label="回数" rows={3} options={rOpts} value={session.reps} unit="回"
-            onChange={v => dispatch({ type: 'ADJUST', field: 'reps', delta: v - session.reps })} />
+        <div className="v2-target" aria-label={`${sets.length + 1}セット目の目標：${formatWeight(session.weight)}${session.weight > 0 ? 'kg' : ''}、${session.reps}回`}>
+          <span className="v2-target-label">{sets.length + 1}セット目</span>
+          <span className="v2-target-nums" aria-hidden="true">
+            <b>{formatWeight(session.weight)}</b>{session.weight > 0 && <small>kg</small>}
+            <i>×</i>
+            <b>{session.reps}</b><small>回</small>
+          </span>
         </div>
-        <button className="v2-primary" onClick={logSet}>このセットを記録</button>
+        <button className="v2-primary" onClick={() => logSet()}>この通りできた</button>
+        <button className="v2-text-btn v2-actual-btn" onClick={() => setActualFor({ exercise: item.exercise, weight: session.weight, reps: session.reps })}>ちがう数字で記録</button>
       </section>
 
       <section className="v2-card v2-rest-card" aria-label="休憩タイマー">
@@ -154,6 +158,10 @@ export default function Session({ session, dispatch }) {
       <div className="v2-session-bottom">
         <button className={pending === -1 && sets.length ? 'v2-primary' : 'v2-outline'} onClick={next} disabled={busy}>{busy ? '保存中…' : nextLabel}</button>
       </div>
+
+      <DialSheet item={actualFor} title="実際にできた数字" fields={['weight', 'reps']}
+        onSave={({ weight, reps }) => { setActualFor(null); logSet({ weight, reps }) }}
+        onClose={() => setActualFor(null)} />
 
       <Sheet open={closeOpen} title="ここで終わる？" onClose={() => setCloseOpen(false)}>
         <p className="v2-entry-desc" style={{ marginBottom: 16 }}>

@@ -27,15 +27,20 @@ export function coachFollowUp(item, sets) {
   const high = item.reason === 'custom' ? item.reps : item.repHigh
   const low = item.reason === 'custom' ? item.reps : item.repLow
   const last = sets[sets.length - 1]
-  if (!last) return `まだできそうなら${high}回まで続けて、できた回数をそのまま記録してみよう！次の重さは、記録を見てこっちで決めます`
+  if (!last) {
+    if (item.reason === 'first') return `1セット目は${item.reps}回を目指してやってみよう！きつければ途中で止めても大丈夫。できた回数を記録してくれたら、次からはこっちで重さを合わせるね！`
+    if (item.reason === 'custom') return `1セット目、${item.reps}回を目指してやってみよう！できた回数をそのまま記録してね！`
+    return `1セット目は${item.reps}回を目指そう！余裕があれば${high}回まで続けても大丈夫。できた回数を記録してくれたら、次の重さはこっちで決めるね！`
+  }
   const total = item.sets || 3
   const remaining = total - sets.length
   let line
-  if (last.reps > high) line = `${last.reps}回！まだ余裕がありそうですね。次回は重さを上げてみよう！`
-  else if (last.reps === high) line = `${last.reps}回できました！最後がきつかったなら、ちょうどいい重さです`
-  else if (last.reps >= low) line = `${last.reps}回、ナイスです！最後の1〜2回がきつかったなら、効いています`
-  else line = `${last.reps}回、おつかれさまです！届かなくても大丈夫。重さは次回こっちで調整します`
-  if (remaining === 1) return `${line}。ラスト1セット、いってみよう！`
-  if (remaining <= 0) return `${line}。この種目はここまで！`
+  if (last.reps > high) line = `${last.reps}回！まだ余裕がありそうですね！次回は重さを上げてみよう！`
+  else if (last.reps === high) line = `${last.reps}回できました！最後がきつかったなら、ちょうどいい重さですよ！`
+  else if (last.reps >= low && remaining > 1) line = `${last.reps}回、ナイスです！まだ余裕があったら、次のセットは${high}回まで続けてみよう！`
+  else if (last.reps >= low) line = `${last.reps}回、ナイスです！最後の1〜2回がきつかったなら、効いていますよ！`
+  else line = `${last.reps}回、おつかれさまです！届かなくても問題ない！重さは次回こっちで調整するね！`
+  if (remaining === 1) return `${line}ラスト1セット、いってみよう！`
+  if (remaining <= 0) return `${line}この種目はここまで！`
   return line
 }

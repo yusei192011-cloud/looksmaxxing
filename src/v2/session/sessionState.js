@@ -14,9 +14,14 @@ export function sessionReducer(state, action) {
       if (action.field === 'weight') return { ...state, weight: Math.max(0, Math.round((state.weight + action.delta) * 4) / 4) }
       return { ...state, reps: Math.min(100, Math.max(1, state.reps + action.delta)) }
     }
+    // Logs today's target, or the numbers actually done when they differ
+    // (action.weight / action.reps). A changed weight carries to the next set;
+    // the reps go back to the target.
     case 'LOG_SET': {
-      const done = state.done.map((sets, i) => (i === state.index ? [...sets, { weight: state.weight, reps: state.reps }] : sets))
-      return { ...state, done }
+      const weight = action.weight ?? state.weight
+      const reps = action.reps ?? state.reps
+      const done = state.done.map((sets, i) => (i === state.index ? [...sets, { weight, reps }] : sets))
+      return { ...state, done, weight, reps: state.queue[state.index].reps }
     }
     case 'UNDO_SET': {
       if (state.done[state.index].length <= state.savedCount[state.index]) return state
