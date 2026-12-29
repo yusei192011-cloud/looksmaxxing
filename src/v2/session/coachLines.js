@@ -34,8 +34,12 @@ export function coachFollowUp(item, sets) {
   }
   const total = item.sets || 3
   const remaining = total - sets.length
+  // 前のセットより回数が落ちた（同じ重さ）：疲れで落ちるのは当たり前。次回の重さは
+  // その日いちばんよかったセットで決まる（menuPlan.js の lastSession）ことも伝える。
+  const prev = sets[sets.length - 2]
   let line
-  if (last.reps > high) line = `${last.reps}回！まだ余裕がありそうですね！次回は重さを上げてみよう！`
+  if (prev && prev.weight === last.weight && last.reps < prev.reps) line = `${prev.reps}回 → ${last.reps}回、回数が落ちるのは、前のセットでしっかり効かせた証拠ですよ！次回の重さは、いちばんよかったセットで決めるね！`
+  else if (last.reps > high) line = `${last.reps}回！まだ余裕がありそうですね！次回は重さを上げてみよう！`
   else if (last.reps === high) line = `${last.reps}回できました！最後がきつかったなら、ちょうどいい重さですよ！`
   else if (last.reps >= low && remaining > 1) line = `${last.reps}回、ナイスです！まだ余裕があったら、次のセットは${high}回まで続けてみよう！`
   else if (last.reps >= low) line = `${last.reps}回、ナイスです！最後の1〜2回がきつかったなら、効いていますよ！`
