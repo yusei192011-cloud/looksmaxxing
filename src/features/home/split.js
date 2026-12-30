@@ -7,7 +7,7 @@ import { toLocalDateStr } from '../../lib/formatDate'
 // 'auto' picks from the weekly frequency; the rest can be chosen in Settings.
 export const SPLITS = [
   { id: 'auto', label: 'おまかせ', desc: '週の回数に合わせて決めます' },
-  { id: 'full', label: '全身', desc: '毎回、胸・背中・脚・肩を少しずつ' },
+  { id: 'full', label: '全身', desc: '毎回、胸・脚と、背中か肩、腕を少しずつ' },
   { id: 'ppl', label: '3分割', desc: '胸・肩 → 背中・腕 → 脚 の順に' },
   { id: 'upper_lower', label: '上半身・下半身', desc: '上半身と下半身を交互に' },
   { id: 'upper_only', label: '上半身だけ', desc: '胸・肩と背中・腕を交互に', note: '脚もたまに鍛えると、体全体のバランスがよくなります' },
@@ -30,8 +30,11 @@ export function resolveSplit(split, frequency) {
 // Shoulders and arms get extra slots (12/30): they are what most customers want to grow
 // and where change shows first. At 4 exercises a 3-day week gives chest/back/legs/
 // shoulders 6 sets each, arms 9 and abs 3.
+// Full-body days alternate A/B (12/30) so even 2 days a week give arms 6 sets at 4
+// exercises; back and shoulders get 3 each then, 6 at 5 exercises.
 export const DAY_TYPES = {
-  full:  { label: '全身の日',     slots: ['chest', 'back', 'legs', 'shoulder', 'arms', 'abs'] },
+  fullA: { label: '全身の日',     slots: ['chest', 'back', 'legs', 'biceps', 'shoulder', 'abs'] },
+  fullB: { label: '全身の日',     slots: ['chest', 'shoulder', 'legs', 'triceps', 'back', 'abs'] },
   push:  { label: '胸・肩の日',   slots: ['chest', 'chest', 'shoulder', 'triceps', 'shoulder', 'triceps'] },
   pull:  { label: '背中・腕の日', slots: ['back', 'back', 'shoulder', 'biceps', 'biceps', 'back'] },
   legs:  { label: '脚の日',       slots: ['legs', 'legs', 'abs', 'arms', 'legs', 'abs'] },
@@ -40,11 +43,33 @@ export const DAY_TYPES = {
 }
 
 export const CYCLES = {
-  full: ['full'],
+  full: ['fullA', 'fullB'],
   ppl: ['push', 'pull', 'legs'],
   upper_lower: ['upper', 'lower'],
   upper_only: ['push', 'pull'],
   lower_only: ['lower'],
+}
+
+// 「いちばん鍛えたい部位」 (12/30). The chosen part is moved up to (or put in as) the day's
+// 3rd move when the day doesn't already have it by then, so it comes every session; at 4 moves the
+// day's last one gives way. おまかせ means arms: they show change first.
+export const FOCUSES = [
+  { id: 'auto', label: 'おまかせ', desc: '見た目が変わりやすい腕を中心にします' },
+  { id: 'arms', label: '腕', desc: '力こぶと二の腕' },
+  { id: 'shoulder', label: '肩', desc: '肩幅を広く見せる' },
+  { id: 'chest', label: '胸', desc: '胸板を厚くする' },
+  { id: 'back', label: '背中', desc: '逆三角形の体に' },
+  { id: 'legs', label: '脚', desc: 'お尻と脚' },
+  { id: 'abs', label: 'お腹', desc: '腹筋' },
+]
+
+export function withFocus(slots, focus) {
+  const group = !focus || focus === 'auto' ? 'arms' : focus
+  if (slots.slice(0, 3).some(s => slotGroup(s) === group)) return slots
+  const at = slots.findIndex(s => slotGroup(s) === group)
+  if (at === -1) return [...slots.slice(0, 2), group, ...slots.slice(2)]
+  const rest = slots.filter((_, k) => k !== at) // moved up, not added, so it isn't doubled
+  return [...rest.slice(0, 2), slots[at], ...rest.slice(2)]
 }
 
 const TRICEPS = /トライセップ|フレンチ|スカル|プッシュダウン|キックバック|ナロー|ディップ|tricep|french|skull|pushdown|kickback/i

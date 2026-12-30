@@ -4,6 +4,8 @@ import { useUpsertUserProfile } from '../../data/useUserProfile'
 import { useInsertBodyWeightRecord } from '../../data/useBodyWeightRecords'
 import { Icon } from '../icons'
 import Stepper from '../components/Stepper'
+import { FOCUSES } from '../../features/home/split'
+import { saveFocus } from '../home/homeData'
 import { ensureSignedIn, formatCode, issueTransferCode, normalizeCode, redeemTransferCode } from './transferCode'
 
 // Everything before Home: first-open screen, 引継ぎコード entry, the setup
@@ -143,7 +145,8 @@ const GOAL = [
   ['bulk', 'デカくなりたい', 'とにかく筋肉量を増やしたい'],
   ['health', '健康維持・体力づくり', '無理なく体を動かしたい'],
 ]
-const STEPS = ['nickname', 'experience', 'bodyType', 'goal', 'frequency', 'body']
+const FOCUS = FOCUSES.map(f => [f.id, f.label, f.desc])
+const STEPS = ['nickname', 'experience', 'bodyType', 'goal', 'focus', 'frequency', 'body']
 
 const clampHeight = v => Math.max(140, Math.min(210, Math.round(v)))
 const clampWeight = v => Math.max(30, Math.min(150, Math.round(v * 2) / 2))
@@ -154,6 +157,7 @@ function Wizard({ onDone, onHaveCode }) {
   const [experience, setExperience] = useState(null)
   const [bodyType, setBodyType] = useState(null)
   const [goal, setGoal] = useState(null)
+  const [focus, setFocus] = useState(null)
   const [frequency, setFrequency] = useState(2)
   const [heightCm, setHeightCm] = useState(170)
   const [weightKg, setWeightKg] = useState(65)
@@ -168,6 +172,7 @@ function Wizard({ onDone, onHaveCode }) {
     experience: !!experience,
     bodyType: !!bodyType,
     goal: !!goal,
+    focus: !!focus,
     frequency: true,
     body: true,
   }[step]
@@ -180,6 +185,7 @@ function Wizard({ onDone, onHaveCode }) {
       await ensureSignedIn()
       await upsertProfile.mutateAsync({ nickname: nickname.trim(), experience, bodyType, goal, frequency, heightCm, weightKg })
       await insertBodyWeight.mutateAsync(weightKg)
+      saveFocus(focus || 'auto')
       onDone(await issueTransferCode())
     } catch {
       setError('保存できませんでした。電波のいいところでもう一度押してみよう！')
@@ -217,6 +223,7 @@ function Wizard({ onDone, onHaveCode }) {
         {step === 'experience' && <Choice q="筋トレ歴は？" desc="レベルに合ったメニューを組みます" options={EXPERIENCE} value={experience} onPick={pick(setExperience)} />}
         {step === 'bodyType' && <Choice q="今の体型は？" desc="近いものでOK！" options={BODY_TYPE} value={bodyType} onPick={pick(setBodyType)} />}
         {step === 'goal' && <Choice q="目標は？" desc="メニューの方向が決まります" options={GOAL} value={goal} onPick={pick(setGoal)} />}
+        {step === 'focus' && <Choice q="いちばん鍛えたい部位は？" desc="その部位の種目を毎回入れます。特になければおまかせでOK！" options={FOCUS} value={focus} onPick={pick(setFocus)} />}
         {step === 'frequency' && (
           <>
             <h1 className="v2-q">週に何回ジム行けそう？</h1>
@@ -243,7 +250,7 @@ function Wizard({ onDone, onHaveCode }) {
         {error && <p className="v2-error" role="alert">{error}</p>}
       </div>
 
-      {!['experience', 'bodyType', 'goal'].includes(step) && (
+      {!['experience', 'bodyType', 'goal', 'focus'].includes(step) && (
         <div className="v2-entry-actions">
           <button className="v2-primary" onClick={next} disabled={!canNext || busy}>
             {busy ? '保存中…' : isLast ? 'はじめる' : '次へ'}

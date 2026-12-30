@@ -2,7 +2,7 @@ import { GROUP_EX } from '../workout/groups'
 import { applyConditionOverrides, listGroupRecovery } from './recovery'
 import { sessionsThisWeek } from './weeklyStats'
 import { getPlan, nextTarget, orderForExperience, repRange } from './menuPlan'
-import { CYCLES, DAY_TYPES, fitsSlot, nextDayType, resolveSplit, slotGroup } from './split'
+import { CYCLES, DAY_TYPES, fitsSlot, nextDayType, resolveSplit, slotGroup, withFocus } from './split'
 
 function exerciseNamesForGroup(group, records, lang) {
   const key = (lang === 'ja' || lang === 'ko' || lang === 'zh') ? 'ja' : 'en'
@@ -17,10 +17,10 @@ function exerciseNamesForGroup(group, records, lang) {
 // experience-based default number of exercises.
 // split (optional): 'auto' | 'full' | 'ppl' | 'upper_lower' | 'single'. Without it the
 // old one-body-part-a-day behaviour is kept (the old UI still calls this).
-export function generateDailyMenu({ records, frequency, lang, rotation = 0, checkinsToday = [], profile = null, exerciseCount = null, split = null }) {
+export function generateDailyMenu({ records, frequency, lang, rotation = 0, checkinsToday = [], profile = null, exerciseCount = null, split = null, focus = 'auto' }) {
   const plan = getPlan(profile, records)
   const kind = split ? resolveSplit(split, frequency) : 'single'
-  if (kind !== 'single') return splitMenu({ kind, records, frequency, lang, checkinsToday, plan, exerciseCount })
+  if (kind !== 'single') return splitMenu({ kind, records, frequency, lang, checkinsToday, plan, exerciseCount, focus })
 
   const ranked = applyConditionOverrides(listGroupRecovery(records), checkinsToday)
   // sore/pain both mean "skip this group today" — pain is filtered explicitly
@@ -93,7 +93,7 @@ function pickForDay(slots, records, lang, plan, count, taken = new Set()) {
 
 // Every day of the cycle, always worked out from the first day so a day's moves don't
 // depend on where in the week the person is.
-function pickCycle(cycle, records, lang, plan, count, slotsFor = type => DAY_TYPES[type].slots) {
+function pickCycle(cycle, records, lang, plan, count, slotsFor) {
   const taken = new Set()
   const days = {}
   for (const type of cycle) {
@@ -107,7 +107,7 @@ function pickCycle(cycle, records, lang, plan, count, slotsFor = type => DAY_TYP
 
 // Full-body / 3-way / upper-lower days. A body part marked sore or painful today is
 // dropped from the day; if that was the day's main part, the next day type is used.
-function splitMenu({ kind, records, frequency, lang, checkinsToday, plan, exerciseCount }) {
+function splitMenu({ kind, records, frequency, lang, checkinsToday, plan, exerciseCount, focus }) {
   const blocked = new Set(checkinsToday.filter(c => c.status === 'sore' || c.status === 'pain').map(c => c.group))
   const adjustedForCondition = blocked.size > 0
   const dayLabel = { day: Math.min(sessionsThisWeek(records) + 1, frequency || 1), of: frequency || 1 }
@@ -116,7 +116,7 @@ function splitMenu({ kind, records, frequency, lang, checkinsToday, plan, exerci
   const count = exerciseCount ?? plan.exercises
 
   const days = pickCycle(cycle, records, lang, plan, count,
-    type => DAY_TYPES[type].slots.filter(s => !blocked.has(slotGroup(s))))
+    type => withFocus(DAY_TYPES[type].slots, focus).filter(s => !blocked.has(slotGroup(s))))
   for (let k = 0; k < cycle.length; k++) {
     const type = cycle[(start + k) % cycle.length]
     const { label, slots } = DAY_TYPES[type]
@@ -132,14 +132,14 @@ function splitMenu({ kind, records, frequency, lang, checkinsToday, plan, exerci
 // The next few sessions in order, for 「この先の予定」. Days aren't tied to weekdays, so
 // this is an order, not a calendar: session 1 is today's (or the next one if today is done).
 // Returns null for 1日1部位, whose order depends on recovery and can't be known ahead.
-export function planAhead({ records, frequency, lang, profile = null, exerciseCount = null, split = null }) {
+export function planAhead({ records, frequency, lang, profile = null, exerciseCount = null, split = null, focus = 'auto' }) {
   const kind = resolveSplit(split, frequency)
   if (kind === 'single') return null
   const plan = getPlan(profile, records)
   const cycle = CYCLES[kind]
   const start = nextDayType(cycle, records)
   const count = exerciseCount ?? plan.exercises
-  const days = pickCycle(cycle, records, lang, plan, count)
+  const days = pickCycle(cycle, records, lang, plan, count, type => withFocus(DAY_TYPES[type].slots, focus))
   return cycle.map((_, k) => {
     const type = cycle[(start + k) % cycle.length]
     return { dayType: type, title: DAY_TYPES[type].label, exercises: days[type] }

@@ -6,8 +6,8 @@ import Plate, { MOTIFS, setMotif, useMotif } from '../components/Plate'
 import Sheet from '../components/Sheet'
 import { formatCode, getSavedCode, issueTransferCode } from '../auth/transferCode'
 import { loadAutoStart, saveAutoStart } from '../session/useRestTimer'
-import { SPLITS, resolveSplit } from '../../features/home/split'
-import { loadSplit, saveSplit } from '../home/homeData'
+import { FOCUSES, SPLITS, resolveSplit } from '../../features/home/split'
+import { loadFocus, loadSplit, saveFocus, saveSplit } from '../home/homeData'
 
 const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent)
 const isStandalone = window.matchMedia?.('(display-mode: standalone)').matches || navigator.standalone
@@ -26,6 +26,9 @@ export default function Settings({ profile, onBack }) {
   const [split, setSplit] = useState(loadSplit)
   const [splitOpen, setSplitOpen] = useState(false)
   const chooseSplit = (id) => { setSplit(id); saveSplit(id); setSplitOpen(false); showToast('保存しました') }
+  const [focus, setFocus] = useState(loadFocus)
+  const [focusOpen, setFocusOpen] = useState(false)
+  const chooseFocus = (id) => { setFocus(id); saveFocus(id); setFocusOpen(false); showToast('保存しました') }
 
   const saveProfile = async (patch, done) => {
     try {
@@ -97,6 +100,27 @@ export default function Settings({ profile, onBack }) {
           <Icon name="next" size={16} />
         </button>
       </section>
+
+      <section className="v2-card" aria-label="いちばん鍛えたい部位">
+        <button className="v2-set-row v2-set-btn" onClick={() => setFocusOpen(true)} style={{ minHeight: 0 }}>
+          <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 2 }}>
+            <span className="v2-card-title">いちばん鍛えたい部位</span>
+            <span className="v2-sub">{FOCUSES.find(x => x.id === focus).label}</span>
+          </span>
+          <Icon name="next" size={16} />
+        </button>
+      </section>
+
+      <Sheet open={focusOpen} title="いちばん鍛えたい部位" onClose={() => setFocusOpen(false)}>
+        <div className="v2-status-list" role="radiogroup" aria-label="いちばん鍛えたい部位">
+          {FOCUSES.map(x => (
+            <button key={x.id} role="radio" aria-checked={focus === x.id} className={focus === x.id ? 'on' : ''} onClick={() => chooseFocus(x.id)}>
+              <span><b>{x.label}</b><small>{x.desc}</small></span>
+            </button>
+          ))}
+        </div>
+        <p className="v2-fine" style={{ marginTop: 12 }}>選んだ部位の種目が、毎回のメニューに必ず入ります。途中で変えても大丈夫です。</p>
+      </Sheet>
 
       <section className="v2-card" aria-label="カレンダーのマーク">
         <div className="v2-card-title">カレンダーのマーク</div>

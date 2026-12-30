@@ -34,7 +34,7 @@ export function greeting(now = new Date()) {
 
 // 「1回にかけられる時間」→ number of exercises. Kept on the phone; the last
 // choice is the default next time.
-export const MINUTE_OPTIONS = [30, 45, 60]
+export const MINUTE_OPTIONS = [45, 60] // 30 was dropped 12/30: too short to reach arms
 const MINUTES_KEY = storageKey('lmx_session_minutes')
 
 export function loadMinutes() {
@@ -47,9 +47,21 @@ export function saveMinutes(v) {
   try { localStorage.setItem(MINUTES_KEY, String(v)) } catch { /* ignore */ }
 }
 export function exerciseCountFor(minutes, planCount) {
-  if (minutes <= 30) return Math.min(3, planCount)
   if (minutes <= 45) return Math.min(4, planCount)
   return Math.max(5, planCount)
+}
+
+// 「いちばん鍛えたい部位」. Kept on the phone like the split.
+const FOCUS_KEY = storageKey('lmx_focus')
+const FOCUS_IDS = ['auto', 'arms', 'shoulder', 'chest', 'back', 'legs', 'abs']
+export function loadFocus() {
+  try {
+    const v = localStorage.getItem(FOCUS_KEY)
+    return FOCUS_IDS.includes(v) ? v : 'auto'
+  } catch { return 'auto' }
+}
+export function saveFocus(v) {
+  try { localStorage.setItem(FOCUS_KEY, v) } catch { /* ignore */ }
 }
 
 // How the week is split (おまかせ / 全身 / 3分割 / 上半身・下半身 / 1日1部位). Kept on the phone.

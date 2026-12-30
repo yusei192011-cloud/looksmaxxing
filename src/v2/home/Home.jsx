@@ -13,7 +13,7 @@ import CountUp from '../components/CountUp'
 import { useToast } from '../../components/Toast'
 import { chooseSource, setToQueue, useMySets } from '../mysets/mySetsStore'
 import {
-  MINUTE_OPTIONS, buildWeek, exerciseCountFor, formVideoUrl, formatLoad, greeting, loadMinutes, loadSplit, saveMinutes,
+  MINUTE_OPTIONS, buildWeek, exerciseCountFor, formVideoUrl, formatLoad, greeting, loadFocus, loadMinutes, loadSplit, saveMinutes,
 } from './homeData'
 
 const GROUP_JA = Object.fromEntries(GROUPS.map(g => [g.id, g.name.ja]))
@@ -33,6 +33,7 @@ export default function Home({ profile, onStart, onOpenRecords, onOpenSettings, 
   const [checkGroups, setCheckGroups] = useState(null) // body parts asked about before starting
   const [answers, setAnswers] = useState({})
   const [split] = useState(loadSplit)
+  const [focus] = useState(loadFocus)
   const [aheadOpen, setAheadOpen] = useState(false)
   const [sourceOpen, setSourceOpen] = useState(false)
   const { sets: mySets, selected: mySet } = useMySets()
@@ -50,13 +51,13 @@ export default function Home({ profile, onStart, onOpenRecords, onOpenSettings, 
   const menu = useMemo(() => {
     return generateDailyMenu({
       records, frequency: profile.frequency, lang: 'ja', checkinsToday, profile,
-      exerciseCount: exerciseCountFor(minutes, plan.exercises), split,
+      exerciseCount: exerciseCountFor(minutes, plan.exercises), split, focus,
     })
-  }, [records, profile, checkinsToday, minutes, split])
+  }, [records, profile, checkinsToday, minutes, split, focus])
   const ahead = useMemo(() => (aheadOpen ? planAhead({
-    records, frequency: profile.frequency, lang: 'ja', profile, split,
+    records, frequency: profile.frequency, lang: 'ja', profile, split, focus,
     exerciseCount: exerciseCountFor(minutes, plan.exercises),
-  }) : null), [aheadOpen, records, profile, split, minutes, plan])
+  }) : null), [aheadOpen, records, profile, split, focus, minutes, plan])
   // Today's session is done: the list starts from the one after it.
   const aheadList = ahead && trainedTodayOf(records, today) ? [...ahead.slice(1), ahead[0]] : ahead
   const week = useMemo(() => buildWeek(records, now), [records]) // eslint-disable-line react-hooks/exhaustive-deps
