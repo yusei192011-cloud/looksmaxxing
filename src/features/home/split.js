@@ -27,12 +27,15 @@ export function resolveSplit(split, frequency) {
 // Slots are filled in order, one exercise each, until the session's exercise count is
 // reached, so the main body part of the day gets the most work. 'biceps'/'triceps' are
 // halves of 'arms' so pushing and pulling days each get the right arm moves.
+// Shoulders and arms get extra slots (12/30): they are what most customers want to grow
+// and where change shows first. At 4 exercises a 3-day week gives chest/back/legs/
+// shoulders 6 sets each, arms 9 and abs 3.
 export const DAY_TYPES = {
   full:  { label: '全身の日',     slots: ['chest', 'back', 'legs', 'shoulder', 'arms', 'abs'] },
-  push:  { label: '胸・肩の日',   slots: ['chest', 'shoulder', 'triceps', 'chest', 'shoulder', 'triceps'] },
-  pull:  { label: '背中・腕の日', slots: ['back', 'back', 'biceps', 'back', 'biceps', 'back'] },
-  legs:  { label: '脚の日',       slots: ['legs', 'legs', 'abs', 'legs', 'abs', 'legs'] },
-  upper: { label: '上半身の日',   slots: ['chest', 'back', 'shoulder', 'biceps', 'triceps', 'chest'] },
+  push:  { label: '胸・肩の日',   slots: ['chest', 'chest', 'shoulder', 'triceps', 'shoulder', 'triceps'] },
+  pull:  { label: '背中・腕の日', slots: ['back', 'back', 'shoulder', 'biceps', 'biceps', 'back'] },
+  legs:  { label: '脚の日',       slots: ['legs', 'legs', 'abs', 'arms', 'legs', 'abs'] },
+  upper: { label: '上半身の日',   slots: ['chest', 'back', 'shoulder', 'biceps', 'triceps', 'shoulder'] },
   lower: { label: '下半身の日',   slots: ['legs', 'legs', 'abs', 'legs', 'abs', 'legs'] },
 }
 

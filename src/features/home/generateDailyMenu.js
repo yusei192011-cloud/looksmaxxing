@@ -64,7 +64,10 @@ export function generateDailyMenu({ records, frequency, lang, rotation = 0, chec
 
 // Picks the day's exercises: go round the slots, one exercise each, until the count is
 // reached or every pool is used up, so the day's main body part gets the most work.
-function pickForDay(slots, records, lang, plan, count) {
+// `taken` holds exercises other days of the week already use; they are skipped while
+// anything else is left, so each day brings different moves (a pulling day's shoulder
+// slot gets a raise rather than the press the pushing day had).
+function pickForDay(slots, records, lang, plan, count, taken = new Set()) {
   const pools = {}
   const poolFor = (slot) => (pools[slot] ||= orderForExperience(
     exerciseNamesForGroup(slotGroup(slot), records, lang).filter(e => fitsSlot(e, slot)), plan))
@@ -74,7 +77,8 @@ function pickForDay(slots, records, lang, plan, count) {
     progress = false
     for (const slot of slots) {
       if (chosen.length >= count) break
-      const name = poolFor(slot).find(e => !used.has(e))
+      const pool = poolFor(slot)
+      const name = pool.find(e => !used.has(e) && !taken.has(e)) ?? pool.find(e => !used.has(e))
       if (!name) continue
       used.add(name)
       chosen.push({ exercise: name, group: slotGroup(slot) })
@@ -87,6 +91,20 @@ function pickForDay(slots, records, lang, plan, count) {
   })
 }
 
+// Every day of the cycle, always worked out from the first day so a day's moves don't
+// depend on where in the week the person is.
+function pickCycle(cycle, records, lang, plan, count, slotsFor = type => DAY_TYPES[type].slots) {
+  const taken = new Set()
+  const days = {}
+  for (const type of cycle) {
+    if (type in days) continue
+    const slots = slotsFor(type)
+    days[type] = slots.length ? pickForDay(slots, records, lang, plan, count, taken) : []
+    days[type].forEach(e => taken.add(e.exercise))
+  }
+  return days
+}
+
 // Full-body / 3-way / upper-lower days. A body part marked sore or painful today is
 // dropped from the day; if that was the day's main part, the next day type is used.
 function splitMenu({ kind, records, frequency, lang, checkinsToday, plan, exerciseCount }) {
@@ -97,13 +115,13 @@ function splitMenu({ kind, records, frequency, lang, checkinsToday, plan, exerci
   const start = nextDayType(cycle, records)
   const count = exerciseCount ?? plan.exercises
 
+  const days = pickCycle(cycle, records, lang, plan, count,
+    type => DAY_TYPES[type].slots.filter(s => !blocked.has(slotGroup(s))))
   for (let k = 0; k < cycle.length; k++) {
     const type = cycle[(start + k) % cycle.length]
     const { label, slots } = DAY_TYPES[type]
     if (blocked.has(slotGroup(slots[0])) && cycle.length > 1) continue
-    const open = slots.filter(s => !blocked.has(slotGroup(s)))
-    if (!open.length) continue
-    const exercises = pickForDay(open, records, lang, plan, count)
+    const exercises = days[type]
     if (!exercises.length) continue
     const groups = [...new Set(slots.map(slotGroup))]
     return { targetGroup: groups[0], groups, dayType: type, title: label, dayLabel, exercises, restDay: false, adjustedForCondition }
@@ -121,8 +139,9 @@ export function planAhead({ records, frequency, lang, profile = null, exerciseCo
   const cycle = CYCLES[kind]
   const start = nextDayType(cycle, records)
   const count = exerciseCount ?? plan.exercises
+  const days = pickCycle(cycle, records, lang, plan, count)
   return cycle.map((_, k) => {
     const type = cycle[(start + k) % cycle.length]
-    return { dayType: type, title: DAY_TYPES[type].label, exercises: pickForDay(DAY_TYPES[type].slots, records, lang, plan, count) }
+    return { dayType: type, title: DAY_TYPES[type].label, exercises: days[type] }
   })
 }
