@@ -40,6 +40,9 @@ const DUMBBELL = new Set([
   'seated-dumbbell-press', 'lateral-raise', 'front-raise', 'arnold-press', 'bicep-curl', 'hammer-curl',
   'overhead-tricep-extension', 'walking-lunge', 'bulgarian-split-squat', 'dumbbell-side-bend',
 ])
+// Barbell lifts: the bar alone is about 20kg in most gyms, so nothing lighter is offered.
+const BARBELL = new Set(['bench-press', 'incline-bench-press', 'deadlift', 'overhead-press', 'squat'])
+const BAR_KG = 20
 // Moves that are unrealistic to lead a beginner's session with.
 const HARD_FOR_BEGINNERS = new Set(['pull-up', 'dip', 'bulgarian-split-squat', 'ab-wheel'])
 
@@ -133,7 +136,7 @@ function firstTime(exercise, group, plan) {
   }
   const base = (slug && BASE_WEIGHT[slug]) ?? GROUP_BASE_WEIGHT[group] ?? 10
   return {
-    weight: roundWeight(base * plan.weightFactor),
+    weight: BARBELL.has(slug) ? Math.max(BAR_KG, roundWeight(base * plan.weightFactor)) : roundWeight(base * plan.weightFactor),
     reps: Math.round((plan.repLow + plan.repHigh) / 2),
     sets: plan.sets,
     reason: 'first',
