@@ -117,10 +117,13 @@ function splitMenu({ kind, records, frequency, lang, checkinsToday, plan, exerci
 
   const days = pickCycle(cycle, records, lang, plan, count,
     type => withFocus(DAY_TYPES[type].slots, focus).filter(s => !blocked.has(slotGroup(s))))
-  for (let k = 0; k < cycle.length; k++) {
-    const type = cycle[(start + k) % cycle.length]
+  // First look for a day whose main part is fine; if there is none (a full-body week
+  // where every day opens with chest), take the next day without the sore parts rather
+  // than calling it a rest day.
+  const order = cycle.map((_, k) => cycle[(start + k) % cycle.length])
+  const mainOk = order.filter(type => !blocked.has(slotGroup(DAY_TYPES[type].slots[0])))
+  for (const type of [...mainOk, ...order]) {
     const { label, slots } = DAY_TYPES[type]
-    if (blocked.has(slotGroup(slots[0])) && cycle.length > 1) continue
     const exercises = days[type]
     if (!exercises.length) continue
     const groups = [...new Set(slots.map(slotGroup))]
