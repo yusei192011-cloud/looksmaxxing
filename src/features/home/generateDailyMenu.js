@@ -26,8 +26,8 @@ export function generateDailyMenu({ records, frequency, lang, rotation = 0, chec
   // sore/pain both mean "skip this group today" — pain is filtered explicitly
   // (not just deprioritized via hours=0) so it can never be picked even if
   // every other group also just got trained.
-  const candidates = ranked.filter(r => r.conditionStatus !== 'sore' && r.conditionStatus !== 'pain')
-  const adjustedForCondition = checkinsToday.some(c => c.status === 'sore' || c.status === 'pain')
+  const candidates = ranked.filter(r => r.conditionStatus !== 'pain')
+  const adjustedForCondition = checkinsToday.some(c => c.status === 'pain')
 
   if (candidates.length === 0) {
     return {
@@ -108,7 +108,7 @@ function pickCycle(cycle, records, lang, plan, count, slotsFor) {
 // Full-body / 3-way / upper-lower days. A body part marked sore or painful today is
 // dropped from the day; if that was the day's main part, the next day type is used.
 function splitMenu({ kind, records, frequency, lang, checkinsToday, plan, exerciseCount, focus }) {
-  const blocked = new Set(checkinsToday.filter(c => c.status === 'sore' || c.status === 'pain').map(c => c.group))
+  const blocked = new Set(checkinsToday.filter(c => c.status === 'pain').map(c => c.group))
   const adjustedForCondition = blocked.size > 0
   const dayLabel = { day: Math.min(sessionsThisWeek(records) + 1, frequency || 1), of: frequency || 1 }
   const cycle = CYCLES[kind]

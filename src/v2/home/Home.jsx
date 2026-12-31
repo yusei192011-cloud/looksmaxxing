@@ -21,8 +21,10 @@ const TRAINABLE = GROUPS.filter(g => g.id !== 'other').map(g => g.id)
 const STATUS = [
   { id: 'good', label: '良好', desc: 'いつも通り動ける' },
   { id: 'normal', label: 'ふつう', desc: '可もなく不可もなく' },
-  { id: 'sore', label: '筋肉痛', desc: '張りはあるけど動かせる' },
-  { id: 'pain', label: '痛い', desc: 'いつもと違う痛み・違和感' },
+  // 12/31: only 'pain' takes the part out. A light ache is no reason to skip (根拠.md
+  // theme 11); a bad one that hurts to move counts the same as pain.
+  { id: 'sore', label: '筋肉痛（軽め）', desc: '張りはあるけど、ふつうに動かせる' },
+  { id: 'pain', label: 'ひどい筋肉痛・痛み', desc: '動かすと痛い・いつもと違う痛み' },
 ]
 
 export default function Home({ profile, onStart, onOpenRecords, onOpenSettings, onOpenMySets }) {
@@ -83,10 +85,10 @@ export default function Home({ profile, onStart, onOpenRecords, onOpenSettings, 
     upsertCheckin.mutate({ group, status, date: today })
   }
   const allAnswered = checkGroups?.every(g => answers[g])
-  const anyHurt = checkGroups?.some(g => answers[g] === 'sore' || answers[g] === 'pain')
+  const anyHurt = checkGroups?.some(g => answers[g] === 'pain')
   const startAfterCheckin = () => {
     setCheckGroups(null)
-    // sore/pain: the menu regenerates without that body part; let them see it first.
+    // pain: the menu regenerates without that body part; let them see it first.
     if (anyHurt) { showToast('メニューを組み直しました。確かめてからはじめてみよう！'); return }
     begin(menu.exercises)
   }
