@@ -53,6 +53,7 @@ export default function Session({ session, dispatch }) {
   const logSet = async (actual) => {
     dispatch({ type: 'LOG_SET', ...actual })
     if (navigator.vibrate) navigator.vibrate(15)
+    showToast(`${sets.length + 1}セット目を記録しました`)
     const all = [...sets, { weight: actual?.weight ?? session.weight, reps: actual?.reps ?? session.reps }]
     // The last of today's sets: save, then go on to the next exercise with the rest running.
     if (all.length === (item.sets || 3) && pending !== -1) {
@@ -172,7 +173,7 @@ export default function Session({ session, dispatch }) {
         {timer.finished ? (
           <div className="v2-clock-over" role="timer" aria-live="assertive">
             <span>休憩おわり！準備できたら次へ</span>
-            <b>+{formatClock(timer.overtime)}</b>
+            <b>0:00</b>
           </div>
         ) : (
           <div className={`v2-clock${timer.running ? ' running' : ''}`} role="timer">{formatClock(timer.remaining)}</div>
@@ -296,7 +297,7 @@ function Between({ item, sets, next, timer, onNext, onMore }) {
         {timer.finished ? (
           <div className="v2-clock-over" role="timer" aria-live="assertive">
             <span>休憩おわり！準備できたら次へ</span>
-            <b>+{formatClock(timer.overtime)}</b>
+            <b>0:00</b>
           </div>
         ) : (
           <div className={`v2-clock${timer.running ? ' running' : ''}`} role="timer">{formatClock(timer.remaining)}</div>

@@ -23,9 +23,10 @@ export function useRestTimer(initialSeconds) {
   const [finishedAt, setFinishedAt] = useState(null)
   const firedRef = useRef(false)
 
-  // Keeps ticking after the end too, to show how long the rest has run over.
+  // Ticks only while running. After the end the clock stays at 0:00: counting the
+  // overtime up looked like the timer had started again (1/2).
   useEffect(() => {
-    if (!endAt && !finished) return
+    if (!endAt) return
     const id = setInterval(() => setNow(Date.now()), 250)
     return () => clearInterval(id)
   }, [endAt, finished])
@@ -51,8 +52,7 @@ export function useRestTimer(initialSeconds) {
     setEndAt(Date.now() + seconds * 1000)
   }
   const stop = () => { setEndAt(null); setFinished(false) }
-  // Rest is never forced: add time while it runs, and after the end it just
-  // counts the extra time instead of nagging.
+  // Rest is never forced: add time while it runs; after the end it waits quietly.
   const extend = (seconds) => setEndAt(e => (e ? e + seconds * 1000 : e))
   const overtime = finished && finishedAt ? Math.max(0, Math.floor((now - finishedAt) / 1000)) : 0
   const choose = (seconds) => {
