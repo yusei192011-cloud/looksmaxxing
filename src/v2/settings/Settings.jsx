@@ -8,6 +8,7 @@ import { formatCode, getSavedCode, issueTransferCode } from '../auth/transferCod
 import { loadAutoStart, saveAutoStart } from '../session/useRestTimer'
 import { FOCUSES, SPLITS, resolveSplit } from '../../features/home/split'
 import { loadFocus, loadSplit, saveFocus, saveSplit } from '../home/homeData'
+import { GLOWS, loadGlow, saveGlow } from '../components/glow'
 
 const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent)
 const isStandalone = window.matchMedia?.('(display-mode: standalone)').matches || navigator.standalone
@@ -28,6 +29,8 @@ export default function Settings({ profile, onBack }) {
   const chooseSplit = (id) => { setSplit(id); saveSplit(id); setSplitOpen(false); showToast('保存しました') }
   const [focus, setFocus] = useState(loadFocus)
   const [focusOpen, setFocusOpen] = useState(false)
+  const [glow, setGlow] = useState(loadGlow)
+  const chooseGlow = (id) => { setGlow(id); saveGlow(id) }
   const chooseFocus = (id) => { setFocus(id); saveFocus(id); setFocusOpen(false); showToast('保存しました') }
 
   const saveProfile = async (patch, done) => {
@@ -121,6 +124,18 @@ export default function Settings({ profile, onBack }) {
         </div>
         <p className="v2-fine" style={{ marginTop: 12 }}>選んだ部位の種目が、毎回のメニューに必ず入ります。途中で変えても大丈夫です。</p>
       </Sheet>
+
+      <section className="v2-card" aria-label="カードの光の色">
+        <div className="v2-card-title">カードの光の色</div>
+        <div className="v2-glows" role="radiogroup" aria-label="光の色">
+          {GLOWS.map(g => (
+            <button key={g.id} role="radio" aria-checked={glow === g.id} className={glow === g.id ? 'on' : ''} onClick={() => chooseGlow(g.id)}>
+              <span className="v2-glow-dot" style={{ '--c': g.rgb }} aria-hidden="true" />
+              {g.label}
+            </button>
+          ))}
+        </div>
+      </section>
 
       <section className="v2-card" aria-label="カレンダーのマーク">
         <div className="v2-card-title">カレンダーのマーク</div>

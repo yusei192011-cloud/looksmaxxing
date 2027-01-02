@@ -446,15 +446,31 @@ button.v2-card:active{transform:scale(.98)}
 
 /* 1/2: cards lift off the background with a soft warm glow; today's menu glows most.
    The week strip is slimmer so the whole menu fits on one screen. */
-/* All glows use the flame orange of the calendar marks (#D9822B); today's menu is brightest. */
-.v2-card{box-shadow:0 0 0 1px rgba(217,130,43,.22),0 0 18px rgba(217,130,43,.16),0 8px 22px rgba(70,45,20,.05)}
-.v2-card-hero{box-shadow:0 0 0 1.5px rgba(217,130,43,.6),0 0 26px rgba(217,130,43,.32),0 12px 30px rgba(70,45,20,.07)}
-.v2-kicker{display:flex;align-items:center;gap:7px;font-family:"DM Sans",sans-serif;font-size:11px;font-weight:700;letter-spacing:.2em;color:#B8661C}
-.v2-kicker span{width:6px;height:6px;border-radius:50%;background:#D9822B;box-shadow:0 0 8px rgba(217,130,43,.8)}
+/* Every card glows the same, in the color chosen in 設定 (--glow, default the flame orange #D9822B). */
+:root{--glow:217,130,43;--glow-ink:#B8661C}
+.v2-card,.v2-card-hero{box-shadow:0 0 0 1.5px rgba(var(--glow),.55),0 0 24px rgba(var(--glow),.3),0 12px 28px rgba(70,45,20,.06)}
+.v2-kicker{display:flex;align-items:center;gap:7px;font-family:"DM Sans",sans-serif;font-size:11px;font-weight:700;letter-spacing:.2em;color:var(--glow-ink)}
+.v2-kicker span{width:6px;height:6px;border-radius:50%;background:rgb(var(--glow));box-shadow:0 0 8px rgba(var(--glow),.8)}
 .v2-home-title{font-family:var(--font);font-size:30px;letter-spacing:.02em;margin-top:2px}
-.v2-card-hero>.v2-row-between .v2-card-title{font-size:17px;font-weight:700}
+.v2-menu-head .v2-card-title{font-size:16px;font-weight:700}
+.v2-menu-head .v2-seg button{min-width:42px;padding:0 6px}
 .v2-week-card{padding:10px 16px 6px}
 .v2-week-card .v2-week-day{gap:2px;padding:2px 0}
 .v2-week-card .v2-week-label,.v2-week-card .v2-week-date{font-size:12px}
 .v2-cal{gap:0 2px}
 .v2-cal-day{padding:1px 0;gap:0}
+
+/* 1/2: menu source (おまかせ / a my set) sits in the title row as a small pill instead of its own line. */
+.v2-menu-head{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.v2-menu-head .v2-card-title{flex-shrink:0}
+.v2-source-pill{min-width:0;max-width:100%;display:inline-flex;align-items:center;gap:4px;height:28px;padding:0 10px;border-radius:14px;border:1px solid rgba(var(--glow),.45);background:rgba(var(--glow),.08);color:var(--glow-ink);font-size:12px;font-weight:700}
+.v2-source-pill span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.v2-source-pill span:last-child{font-size:10px}
+.v2-source-pill:active{transform:scale(.94)}
+.v2-menu-head .v2-seg{margin-left:auto}
+/* glow color picker in 設定 */
+.v2-glows{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.v2-glows button{border:1.5px solid transparent;background:var(--bg);border-radius:16px;padding:12px 4px 10px;display:flex;flex-direction:column;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--ink)}
+.v2-glows button.on{border-color:var(--ink);background:#FFFCF7}
+.v2-glows button:active{transform:scale(.97)}
+.v2-glow-dot{width:22px;height:22px;border-radius:50%;background:rgb(var(--c));box-shadow:0 0 0 3px rgba(var(--c),.18),0 0 12px rgba(var(--c),.6)}

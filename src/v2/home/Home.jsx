@@ -147,8 +147,13 @@ export default function Home({ profile, onStart, onOpenRecords, onOpenSettings, 
       </section>
 
       <section className="v2-card v2-card-hero" aria-label="今日のメニュー">
-        <div className="v2-row-between" style={{ marginBottom: 4, gap: 8 }}>
+        {/* One row: title, where the menu comes from (tap to switch or build a set), and the time. */}
+        <div className="v2-menu-head">
           <div className="v2-card-title">今日のメニュー</div>
+          <button className="v2-source-pill" onClick={() => setSourceOpen(true)} aria-haspopup="dialog"
+            aria-label={`メニュー：${mySet ? mySet.name : 'おまかせ'}。タップして変える・自分で組む`}>
+            <span>{mySet ? mySet.name : 'おまかせ'}</span><span aria-hidden="true">▾</span>
+          </button>
           {!mySet && (
             <div className="v2-seg" role="radiogroup" aria-label="今日かけられる時間">
               {MINUTE_OPTIONS.map(m => (
@@ -156,15 +161,6 @@ export default function Home({ profile, onStart, onOpenRecords, onOpenSettings, 
               ))}
             </div>
           )}
-        </div>
-        <div className="v2-menu-source">
-          {mySets.length > 0 ? (
-            <button className="v2-select" style={{ marginTop: 0 }} onClick={() => setSourceOpen(true)} aria-haspopup="dialog"
-              aria-label={`メニュー：${mySet ? mySet.name : 'おまかせ'}。タップして変える`}>
-              <span>{mySet ? mySet.name : 'おまかせ'}</span><span aria-hidden="true">▾</span>
-            </button>
-          ) : <span className="v2-sub" style={{ fontSize: 14 }}>おまかせ</span>}
-          <button className="v2-text-btn" style={{ padding: '8px 2px', fontSize: 14 }} onClick={onOpenMySets}>自分で組む</button>
         </div>
 
         {!mySet && menu.restDay ? (
@@ -226,7 +222,7 @@ export default function Home({ profile, onStart, onOpenRecords, onOpenSettings, 
             )
           })}
         </div>
-        <button className="v2-text-btn" style={{ display: 'block', margin: '12px auto 0' }} onClick={() => { setSourceOpen(false); onOpenMySets() }}>マイセットを作る・直す</button>
+        <button className="v2-text-btn" style={{ display: 'block', margin: '12px auto 0' }} onClick={() => { setSourceOpen(false); onOpenMySets() }}>{mySets.length ? 'マイセットを作る・直す' : '自分でメニューを組む'}</button>
       </Sheet>
 
       <Sheet open={aheadOpen} title="この先の予定" onClose={() => setAheadOpen(false)}>
