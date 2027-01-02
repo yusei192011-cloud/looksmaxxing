@@ -28,6 +28,8 @@ export function coachFollowUp(item, sets) {
   const low = item.reason === 'custom' ? item.reps : item.repLow
   const last = sets[sets.length - 1]
   if (!last) {
+    // 慣らしの日（1/2）：はじめての種目・久しぶりの種目は2セットで、余裕を残して終わる。
+    if (item.ease) return `今日は体を慣らす日なので、${item.sets}セットだけです！${item.reps}回を目指して、あと2〜3回できそうなところで止めよう！最初を軽くしておくと、次からの筋肉痛がずっと軽くなりますよ！`
     if (item.reason === 'first') return `1セット目は${item.reps}回を目指してやってみよう！きつければ途中で止めても大丈夫。できた回数を記録してくれたら、次からはこっちで重さを合わせるね！`
     if (item.reason === 'custom') return `1セット目、${item.reps}回を目指してやってみよう！できた回数をそのまま記録してね！`
     return `1セット目は${item.reps}回を目指そう！余裕があれば${high}回まで続けても大丈夫。できた回数を記録してくれたら、次の重さはこっちで決めるね！`
@@ -39,6 +41,7 @@ export function coachFollowUp(item, sets) {
   const prev = sets[sets.length - 2]
   let line
   if (prev && prev.weight === last.weight && last.reps < prev.reps) line = `${prev.reps}回 → ${last.reps}回、回数が落ちるのは、前のセットでしっかり効かせた証拠ですよ！次回の重さは、いちばんよかったセットで決めるね！`
+  else if (item.ease && last.reps >= low) line = `${last.reps}回、ナイスです！余裕を残して終われたら、それでバッチリです！`
   else if (last.reps > high) line = `${last.reps}回！まだ余裕がありそうですね！次回は重さを上げてみよう！`
   else if (last.reps === high) line = `${last.reps}回できました！最後がきつかったなら、ちょうどいい重さですよ！`
   else if (last.reps >= low && remaining > 1) line = `${last.reps}回、ナイスです！まだ余裕があったら、次のセットは${high}回まで続けてみよう！`

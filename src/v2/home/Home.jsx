@@ -68,8 +68,18 @@ export default function Home({ profile, onStart, onOpenRecords, onOpenSettings, 
 
   const chooseMinutes = (m) => { setMinutes(m); saveMinutes(m) }
 
+  // 慣らしの日（1/2）: a move done for the first time, or after 3+ weeks off, hits
+  // hardest with soreness. Those get 2 sets stopped short of the limit; later
+  // sessions of the same move are much less sore (根拠.md theme 11). Beginners
+  // start on it; people with experience can pick いつも通り.
+  const newToIt = !mySet && menu.exercises.some(e => e.reason === 'first' || e.reason === 'return')
+  const [ease, setEase] = useState(() => profile.experience === 'complete_beginner' || profile.experience === 'beginner')
+  const menuItems = newToIt && ease
+    ? menu.exercises.map(e => (e.reason === 'first' || e.reason === 'return' ? { ...e, sets: Math.min(2, e.sets), ease: true } : e))
+    : menu.exercises
+
   // マイセット: the user's own menu replaces おまかせ (it isn't changed by the check-in).
-  const queue = mySet ? setToQueue(mySet) : menu.exercises
+  const queue = mySet ? setToQueue(mySet) : menuItems
   // START AGAIN on the same day: exercises already logged today come in as
   // done, so the session doesn't offer them as これから.
   const begin = (q) => onStart(q.map(item => ({ ...item, doneToday: doneTodayOf(records, today, item.exercise) })))
@@ -78,7 +88,7 @@ export default function Home({ profile, onStart, onOpenRecords, onOpenSettings, 
     if (!menu.exercises.length) return
     const missing = menu.groups.filter(g => !statusByGroup[g])
     if (missing.length) { setAnswers({}); setCheckGroups(missing); return }
-    begin(menu.exercises)
+    begin(menuItems)
   }
   const answer = (group, status) => {
     setAnswers(a => ({ ...a, [group]: status }))
@@ -90,7 +100,7 @@ export default function Home({ profile, onStart, onOpenRecords, onOpenSettings, 
     setCheckGroups(null)
     // pain: the menu regenerates without that body part; let them see it first.
     if (anyHurt) { showToast('メニューを組み直しました。確かめてからはじめてみよう！'); return }
-    begin(menu.exercises)
+    begin(menuItems)
   }
 
   const title = mySet ? mySet.name : menu.restDay ? '休みの日' : (menu.title ?? `${GROUP_JA[menu.targetGroup]}の日`)
@@ -166,10 +176,19 @@ export default function Home({ profile, onStart, onOpenRecords, onOpenSettings, 
                     <PlayIcon />
                   </a>
                   <span className="v2-menu-name">{ex.exercise}</span>
-                  <span className="v2-menu-load">{formatLoad(ex)}{mySet && <small> × {ex.sets}</small>}</span>
+                  <span className="v2-menu-load">{formatLoad(ex)}{(mySet || ex.ease) && <small> × {ex.sets}</small>}</span>
                 </li>
               ))}
             </ul>
+            {newToIt && (
+              <div className="v2-ease">
+                <div className="v2-seg v2-seg-wide" role="radiogroup" aria-label="はじめての種目のやり方">
+                  <button role="radio" aria-checked={ease} className={ease ? 'on' : ''} onClick={() => setEase(true)}>慣らす（2セット）</button>
+                  <button role="radio" aria-checked={!ease} className={!ease ? 'on' : ''} onClick={() => setEase(false)}>いつも通り</button>
+                </div>
+                <p className="v2-sub" style={{ marginTop: 6 }}>はじめての種目や久しぶりの種目は、筋肉痛が強く出やすいです。最初を軽くしておくと、次からがぐっと楽になります</p>
+              </div>
+            )}
             {!mySet && plan.justSteppedUp && (
               <p className="v2-sub v2-step-up">続けてきた成果が出てきたので、今週から1種目{plan.sets}セットに増やしています。少しずつ量を増やすと、伸びが止まりにくくなります</p>
             )}

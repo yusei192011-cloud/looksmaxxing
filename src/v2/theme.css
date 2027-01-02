@@ -442,3 +442,4 @@ button.v2-card:active{transform:scale(.98)}
 .v2-between-next{display:flex;flex-direction:column;gap:2px}
 .v2-between-next-name{font-size:18px;font-weight:700}
 .v2-between-next-load{font-size:15px;font-weight:600;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.v2-ease { margin-top: 12px; }
