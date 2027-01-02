@@ -104,13 +104,18 @@ export default function Home({ profile, onStart, onOpenRecords, onOpenSettings, 
   }
 
   const title = mySet ? mySet.name : menu.restDay ? '休みの日' : (menu.title ?? `${GROUP_JA[menu.targetGroup]}の日`)
+  // 1/2: the big heading shows just the parts (「胸・肩」), with a small English kicker
+  // above it, instead of 「胸・肩の日」 in a rounded font, which read as cheap.
+  const kicker = mySet ? 'MY SET' : menu.restDay ? 'REST DAY' : "TODAY'S FOCUS"
+  const heading = mySet ? mySet.name : menu.restDay ? '休み' : title.replace(/の日$/, '')
 
   return (
     <>
       <header className="v2-header">
         <div style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 }}>
-          <div className="v2-eyebrow">{greeting(now)}、{profile.nickname}</div>
-          <h1 className="v2-title">{title}</h1>
+          <div className="v2-kicker"><span aria-hidden="true" />{kicker}</div>
+          <h1 className="v2-title v2-home-title">{heading}</h1>
+          <div className="v2-eyebrow" style={{ fontSize: 13 }}>{greeting(now)}、{profile.nickname}</div>
         </div>
         <div style={{ display: 'flex', gap: 8 }}>
           <button className="v2-round" aria-label={`今日は${now.getMonth() + 1}月${now.getDate()}日。記録を見る`} onClick={onOpenRecords}>{now.getDate()}</button>

@@ -446,8 +446,12 @@ button.v2-card:active{transform:scale(.98)}
 
 /* 1/2: cards lift off the background with a soft warm glow; today's menu glows most.
    The week strip is slimmer so the whole menu fits on one screen. */
-.v2-card{box-shadow:0 0 0 1px rgba(255,255,255,.95),0 0 20px rgba(255,222,180,.45),0 8px 24px rgba(70,45,20,.06)}
-.v2-card-hero{box-shadow:0 0 0 1.5px rgba(226,160,110,.55),0 0 26px rgba(255,196,140,.55),0 12px 30px rgba(70,45,20,.08)}
+/* All glows use the flame orange of the calendar marks (#D9822B); today's menu is brightest. */
+.v2-card{box-shadow:0 0 0 1px rgba(217,130,43,.22),0 0 18px rgba(217,130,43,.16),0 8px 22px rgba(70,45,20,.05)}
+.v2-card-hero{box-shadow:0 0 0 1.5px rgba(217,130,43,.6),0 0 26px rgba(217,130,43,.32),0 12px 30px rgba(70,45,20,.07)}
+.v2-kicker{display:flex;align-items:center;gap:7px;font-family:"DM Sans",sans-serif;font-size:11px;font-weight:700;letter-spacing:.2em;color:#B8661C}
+.v2-kicker span{width:6px;height:6px;border-radius:50%;background:#D9822B;box-shadow:0 0 8px rgba(217,130,43,.8)}
+.v2-home-title{font-family:var(--font);font-size:30px;letter-spacing:.02em;margin-top:2px}
 .v2-card-hero>.v2-row-between .v2-card-title{font-size:17px;font-weight:700}
 .v2-week-card{padding:10px 16px 6px}
 .v2-week-card .v2-week-day{gap:2px;padding:2px 0}
