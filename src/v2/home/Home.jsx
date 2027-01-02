@@ -112,10 +112,14 @@ export default function Home({ profile, onStart, onOpenRecords, onOpenSettings, 
   return (
     <>
       <header className="v2-header">
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 }}>
+        <div className="v2-home-head">
+          <div className="v2-home-hello">{greeting(now)}、{profile.nickname}</div>
           <div className="v2-kicker"><span aria-hidden="true" />{kicker}</div>
-          <h1 className="v2-title v2-home-title">{heading}</h1>
-          <div className="v2-eyebrow" style={{ fontSize: 13 }}>{greeting(now)}、{profile.nickname}</div>
+          <h1 className="v2-home-title">
+            {mySet ? heading : heading.split('・').map((p, i) => (
+              <span key={i}>{i > 0 && <i className="v2-home-sep" aria-hidden="true">/</i>}{p}</span>
+            ))}
+          </h1>
         </div>
         <div style={{ display: 'flex', gap: 8 }}>
           <button className="v2-round" aria-label={`今日は${now.getMonth() + 1}月${now.getDate()}日。記録を見る`} onClick={onOpenRecords}>{now.getDate()}</button>

@@ -449,14 +449,10 @@ button.v2-card:active{transform:scale(.98)}
 /* Every card glows the same, in the color chosen in 設定 (--glow, default the flame orange #D9822B). */
 :root{--glow:217,130,43;--glow-ink:#B8661C}
 .v2-card,.v2-card-hero{box-shadow:0 0 0 1.5px rgba(var(--glow),.55),0 0 24px rgba(var(--glow),.3),0 12px 28px rgba(70,45,20,.06)}
-.v2-kicker{display:flex;align-items:center;gap:7px;font-family:"DM Sans",sans-serif;font-size:11px;font-weight:700;letter-spacing:.2em;color:var(--glow-ink)}
-.v2-kicker span{width:6px;height:6px;border-radius:50%;background:rgb(var(--glow));box-shadow:0 0 8px rgba(var(--glow),.8)}
-.v2-home-title{font-family:var(--font);font-size:30px;letter-spacing:.02em;margin-top:2px}
 .v2-menu-head .v2-card-title{font-size:16px;font-weight:700}
 .v2-menu-head .v2-seg button{min-width:42px;padding:0 6px}
 .v2-week-card{padding:10px 16px 6px}
 .v2-week-card .v2-week-day{gap:2px;padding:2px 0}
-.v2-week-card .v2-week-label,.v2-week-card .v2-week-date{font-size:12px}
 .v2-cal{gap:0 2px}
 .v2-cal-day{padding:1px 0;gap:0}
 
@@ -474,3 +470,28 @@ button.v2-card:active{transform:scale(.98)}
 .v2-glows button.on{border-color:var(--ink);background:#FFFCF7}
 .v2-glows button:active{transform:scale(.97)}
 .v2-glow-dot{width:22px;height:22px;border-radius:50%;background:rgb(var(--c));box-shadow:0 0 0 3px rgba(var(--c),.18),0 0 12px rgba(var(--c),.6)}
+
+/* 1/2 (2): home heading. Greeting small on top, then a thin accent line + English kicker,
+   then the parts large and heavy, split by a slim slash in the glow color (胸 / 肩). */
+.v2-home-head{display:flex;flex-direction:column;min-width:0;padding-top:2px}
+.v2-home-hello{font-size:13px;font-weight:600;color:var(--ink-2);margin-bottom:10px}
+.v2-kicker{display:flex;align-items:center;gap:8px;font-family:"DM Sans",sans-serif;font-size:11px;font-weight:700;letter-spacing:.24em;color:var(--glow-ink)}
+.v2-kicker span{width:18px;height:2px;border-radius:1px;background:rgb(var(--glow));box-shadow:0 0 6px rgba(var(--glow),.7)}
+.v2-home-title{font-family:'DM Sans','IBM Plex Sans JP',sans-serif;font-size:34px;font-weight:700;line-height:1.15;letter-spacing:.01em;margin-top:4px;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.v2-home-sep{font-style:normal;font-weight:400;color:rgb(var(--glow));margin:0 .22em;position:relative;top:-.02em}
+
+/* 1/2 (2): easier to read inside the cards — darker text, thicker weights, clearer lines. */
+.v2-card-title{font-size:15px;font-weight:700;color:var(--ink)}
+.v2-menu li{padding:7px 0;border-top:1px solid #E2DACD}
+.v2-menu li:first-child{border-top:none}
+.v2-menu-name{font-size:16px;font-weight:700;color:var(--ink)}
+.v2-menu-load{font-size:17px;font-weight:700;color:var(--ink)}
+.v2-menu-load small{font-weight:600;color:var(--ink-2)}
+.v2-play{border:1.5px solid #CFC6B8}
+.v2-week-card .v2-week-label{font-size:13px;font-weight:700;color:var(--ink)}
+.v2-week-card .v2-week-date{font-size:13px;font-weight:600;color:var(--ink-2)}
+.v2-week-card .v2-week-date.today{color:#FFFCF7;background:var(--ink);border-radius:9px;padding:0 6px;font-weight:700}
+.v2-condition .v2-sub{color:var(--ink);font-weight:600}
+.v2-dots{gap:7px}
+.v2-dot{width:12px;height:12px;border-radius:6px}
+.v2-dot.unset{background:#BDB5A8}
