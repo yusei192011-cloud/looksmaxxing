@@ -118,8 +118,8 @@ export default function Home({ profile, onStart, onOpenRecords, onOpenSettings, 
         </div>
       </header>
 
-      <section className="v2-card" style={{ padding: '14px 18px 12px' }} aria-label="今週">
-        <div className="v2-row-between" style={{ marginBottom: 12 }}>
+      <section className="v2-card v2-week-card" aria-label="今週">
+        <div className="v2-row-between" style={{ marginBottom: 4 }}>
           <div className="v2-card-title">今週</div>
           <div className="v2-sub"><CountUp value={done} from={0} ms={500} /> / {profile.frequency}回</div>
         </div>
@@ -132,7 +132,7 @@ export default function Home({ profile, onStart, onOpenRecords, onOpenSettings, 
                 <button className="v2-week-day" onClick={() => (past ? onOpenRecords() : setAheadOpen(true))}
                   aria-label={`${d.label}曜 ${d.date}日${d.trained ? '、トレーニングした' : d.isToday ? '、今日' : ''}。${past ? '記録を見る' : 'この先の予定を見る'}`}>
                   <span className="v2-week-label">{d.label}</span>
-                  <Plate level={d.level} />
+                  <Plate level={d.level} size={24} />
                   <span className={`v2-week-date${d.isToday ? ' today' : ''}`}>{d.date}</span>
                 </button>
               </li>
@@ -141,7 +141,7 @@ export default function Home({ profile, onStart, onOpenRecords, onOpenSettings, 
         </ol>
       </section>
 
-      <section className="v2-card" aria-label="今日のメニュー">
+      <section className="v2-card v2-card-hero" aria-label="今日のメニュー">
         <div className="v2-row-between" style={{ marginBottom: 4, gap: 8 }}>
           <div className="v2-card-title">今日のメニュー</div>
           {!mySet && (

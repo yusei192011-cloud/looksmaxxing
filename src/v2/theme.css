@@ -443,3 +443,14 @@ button.v2-card:active{transform:scale(.98)}
 .v2-between-next-name{font-size:18px;font-weight:700}
 .v2-between-next-load{font-size:15px;font-weight:600;color:var(--ink-2);font-variant-numeric:tabular-nums}
 .v2-ease { margin-top: 12px; }
+
+/* 1/2: cards lift off the background with a soft warm glow; today's menu glows most.
+   The week strip is slimmer so the whole menu fits on one screen. */
+.v2-card{box-shadow:0 0 0 1px rgba(255,255,255,.95),0 0 20px rgba(255,222,180,.45),0 8px 24px rgba(70,45,20,.06)}
+.v2-card-hero{box-shadow:0 0 0 1.5px rgba(226,160,110,.55),0 0 26px rgba(255,196,140,.55),0 12px 30px rgba(70,45,20,.08)}
+.v2-card-hero>.v2-row-between .v2-card-title{font-size:17px;font-weight:700}
+.v2-week-card{padding:10px 16px 6px}
+.v2-week-card .v2-week-day{gap:2px;padding:2px 0}
+.v2-week-card .v2-week-label,.v2-week-card .v2-week-date{font-size:12px}
+.v2-cal{gap:0 2px}
+.v2-cal-day{padding:1px 0;gap:0}

@@ -75,7 +75,7 @@ function CalendarView({ y, m }) {
               onClick={() => setPicked(c.key)}
               aria-label={`${m + 1}月${c.date}日${days[c.key] ? '、トレーニングした日' : ''}`}
               aria-pressed={c.key === selected}>
-              <Plate level={c.level === 'none' && c.key === todayKey ? 'today' : c.level} size={26} />
+              <Plate level={c.level === 'none' && c.key === todayKey ? 'today' : c.level} size={20} />
               <span className={c.key === todayKey ? 'today' : ''}>{c.date}</span>
             </button>
           ))}
