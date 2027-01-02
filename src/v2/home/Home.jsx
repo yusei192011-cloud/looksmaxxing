@@ -13,7 +13,7 @@ import CountUp from '../components/CountUp'
 import { useToast } from '../../components/Toast'
 import { chooseSource, setToQueue, useMySets } from '../mysets/mySetsStore'
 import {
-  MINUTE_OPTIONS, buildWeek, exerciseCountFor, formVideoUrl, formatLoad, greeting, loadFocus, loadMinutes, loadSplit, saveMinutes,
+  MINUTE_OPTIONS, buildWeek, exerciseCountFor, formVideoUrl, formatLoad, loadFocus, loadMinutes, loadSplit, saveMinutes,
 } from './homeData'
 
 const GROUP_JA = Object.fromEntries(GROUPS.map(g => [g.id, g.name.ja]))
@@ -113,7 +113,6 @@ export default function Home({ profile, onStart, onOpenRecords, onOpenSettings, 
     <>
       <header className="v2-header">
         <div className="v2-home-head">
-          <div className="v2-home-hello">{greeting(now)}、{profile.nickname}</div>
           <div className="v2-kicker"><span aria-hidden="true" />{kicker}</div>
           <h1 className="v2-home-title">
             {mySet ? heading : heading.split('・').map((p, i) => (

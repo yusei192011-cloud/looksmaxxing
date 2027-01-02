@@ -91,13 +91,20 @@ function CalendarView({ y, m }) {
             </div>
           </div>
           {rows.length ? (
-            <ul className="v2-menu">
-              {rows.map(r => (
-                <li key={r.id}>
-                  <span className="v2-menu-name">{r.exercise}</span>
-                  <span className="v2-day-load">{r.weight > 0 ? `${r.weight}kg` : '自重'} × {r.reps} × {r.sets}セット</span>
-                  <button className="v2-fix-btn" onClick={() => setEditing(r)} disabled={String(r.id).startsWith('pending-')}
-                    aria-label={`${r.exercise} ${r.weight}kg ${r.reps}回 ${r.sets}セットを直す`}>直す</button>
+            <ul className="v2-menu v2-day-list">
+              {/* One name per exercise; each different weight/reps/sets goes on its own line under it. */}
+              {groupByExercise(rows).map(([name, items]) => (
+                <li key={name}>
+                  <span className="v2-menu-name">{name}</span>
+                  <div className="v2-day-loads">
+                    {items.map(r => (
+                      <div key={r.id} className="v2-day-line">
+                        <span className="v2-day-load">{r.weight > 0 ? `${r.weight}kg` : '自重'} × {r.reps}回 × {r.sets}セット</span>
+                        <button className="v2-fix-btn" onClick={() => setEditing(r)} disabled={String(r.id).startsWith('pending-')}
+                          aria-label={`${r.exercise} ${r.weight}kg ${r.reps}回 ${r.sets}セットを直す`}>直す</button>
+                      </div>
+                    ))}
+                  </div>
                 </li>
               ))}
             </ul>
@@ -107,18 +114,20 @@ function CalendarView({ y, m }) {
         <div className="v2-placeholder">この月はまだ記録がありません。<br />最初の1回をやってみよう！</div>
       )}
 
-      <div className="v2-stats">
-        <div><b><CountUp value={stats.sessions} from={0} /><small>回</small></b><span>この月</span></div>
-        <div><b><CountUp value={Number(stats.perWeek)} from={0} decimals={1} /><small>回</small></b><span>週の平均</span></div>
-        <div>
-          <b>{stats.best ? <>+<CountUp value={Number(stats.best.gain)} from={0} decimals={2} /><small>kg</small></> : '—'}</b>
-          <span>{stats.best ? stats.best.name : 'いちばんの伸び'}</span>
-        </div>
+      <div className="v2-card v2-month-count">
+        <span>この月のトレーニング</span>
+        <b><CountUp value={stats.sessions} from={0} /><small>回</small></b>
       </div>
 
       <EditSheet record={editing} onClose={() => setEditing(null)} />
     </>
   )
+}
+
+function groupByExercise(rows) {
+  const map = new Map()
+  for (const r of rows) map.set(r.exercise, [...(map.get(r.exercise) ?? []), r])
+  return [...map]
 }
 
 function EditSheet({ record, onClose }) {

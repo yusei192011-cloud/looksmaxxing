@@ -453,8 +453,6 @@ button.v2-card:active{transform:scale(.98)}
 .v2-menu-head .v2-seg button{min-width:42px;padding:0 6px}
 .v2-week-card{padding:10px 16px 6px}
 .v2-week-card .v2-week-day{gap:2px;padding:2px 0}
-.v2-cal{gap:0 2px}
-.v2-cal-day{padding:1px 0;gap:0}
 
 /* 1/2: menu source (おまかせ / a my set) sits in the title row as a small pill instead of its own line. */
 .v2-menu-head{display:flex;align-items:center;gap:8px;margin-bottom:6px}
@@ -495,3 +493,26 @@ button.v2-card:active{transform:scale(.98)}
 .v2-dots{gap:7px}
 .v2-dot{width:12px;height:12px;border-radius:6px}
 .v2-dot.unset{background:#BDB5A8}
+
+/* 1/2 (3): cute rounded heading (M PLUS Rounded 1c 800), no greeting. */
+.v2-home-title{font-family:'M PLUS Rounded 1c','DM Sans',sans-serif;font-weight:800;font-size:34px;letter-spacing:.03em}
+.v2-kicker{margin-top:4px}
+/* No text selection / copy menu on long press (inputs still work). */
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea{-webkit-user-select:text;user-select:text}
+/* Calendar: same readable style as the home week strip. */
+.v2-cal{gap:4px 2px}
+.v2-cal-wd{font-size:13px;font-weight:700;color:var(--ink)}
+.v2-cal-day{padding:3px 0;gap:2px}
+.v2-cal-day span{font-size:14px;font-weight:600;color:var(--ink-2)}
+.v2-cal-day span.today{color:#FFFCF7;background:var(--ink);border-radius:9px;padding:0 6px;font-weight:700;text-decoration:none}
+.v2-cal-day.on{background:var(--bg);box-shadow:inset 0 0 0 1.5px rgba(var(--glow),.6)}
+/* Day log: one name, several load lines. */
+.v2-day-list li{flex-direction:column;align-items:stretch;gap:4px;padding:10px 0}
+.v2-day-loads{display:flex;flex-direction:column;gap:4px}
+.v2-day-line{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.v2-day-load{font-size:15px;font-weight:600;color:var(--ink-2)}
+.v2-month-count{display:flex;align-items:center;justify-content:space-between;padding:14px 20px}
+.v2-month-count span{font-size:15px;font-weight:700}
+.v2-month-count b{font-size:24px;font-weight:700}
+.v2-month-count small{font-size:13px;font-weight:600;margin-left:2px;color:var(--ink-2)}
